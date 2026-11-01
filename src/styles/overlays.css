@@ -101,6 +101,7 @@
 .share-actions{display:flex;flex-wrap:wrap;gap:8px}
 .share-actions .btn{flex:1}
 .share-qr{align-self:center;width:180px;height:180px;border-radius:12px;background:#fff;padding:8px}
+.export-preview{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
 .spin{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 

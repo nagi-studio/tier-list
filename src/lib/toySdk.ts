@@ -1,7 +1,7 @@
 // Bilibili Toy SDK is loaded asynchronously; browsers outside Bilibili may never expose it.
 import {z} from 'zod';
 
-type Ability = 'checkInputSafety' | 'share' | 'getQrCode' | 'getAuthorRelation';
+type Ability = 'checkInputSafety' | 'share' | 'getQrCode' | 'getAuthorRelation' | 'saveImageToAlbum' | 'sharePicture';
 export interface ToySdk {
   isSupport(ability: Ability): Promise<unknown>;
   checkInputSafety(input: {text: string; scene: string}): Promise<unknown>;
@@ -9,6 +9,8 @@ export interface ToySdk {
   getQrCode(input: {path: string; size: number}): Promise<unknown>;
   navigate(input: {type: 'space' | 'video'; id: string}): Promise<unknown>;
   getAuthorRelation(): Promise<unknown>;
+  saveImageToAlbum(input: {base64Data: string}): Promise<unknown>;
+  sharePicture(input: {base64Data: string}): Promise<unknown>;
 }
 declare global { interface Window { toy?: ToySdk } }
 const sdk = () => window.toy;
@@ -75,6 +77,25 @@ export async function shareInApp(path: string) {
   const toy = sdk();
   if (!toy) throw Error('Toy SDK unavailable');
   return toy.share({path});
+}
+/** The SDK rejects base64Data longer than this (characters). */
+export const SDK_IMAGE_LIMIT = 5 * 1024 * 1024;
+/**
+ * Hand an exported image to the Bilibili app: saved to the photo album, or, where the album is out of reach
+ * (preview pages refuse writes, older apps, permission denied), the app's picture-share panel, which can save it
+ * too. null outside the app or when neither works, so the caller falls back to the browser.
+ */
+export async function saveImageInApp(dataUrl: string): Promise<'album' | 'shared' | null> {
+  const toy = await sdkReady();
+  if (!toy) return null;
+  const base64Data = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  if (base64Data.length <= SDK_IMAGE_LIMIT && await supports('saveImageToAlbum')) {
+    try { await toy.saveImageToAlbum({base64Data}); return 'album'; }
+    catch (e) { console.warn({event: 'save_image_to_album_failed', error: e}); }
+  }
+  if (!await supports('sharePicture')) return null;
+  try { await toy.sharePicture({base64Data}); return 'shared'; }
+  catch (e) { console.warn({event: 'share_picture_failed', error: e}); return null; }
 }
 export async function qrCode(path: string) {
   const toy = sdk();

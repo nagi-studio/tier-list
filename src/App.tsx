@@ -20,10 +20,11 @@ import RowDialog from '@/features/dialogs/RowDialog';
 import TemplateDialog from '@/features/dialogs/TemplateDialog';
 import ConfirmDialog from '@/features/dialogs/ConfirmDialog';
 import ShareDialog from '@/features/dialogs/ShareDialog';
+import ImageDialog from '@/features/dialogs/ImageDialog';
 import ShareCard from '@/features/export/ShareCard';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
 import {allItems, boardText, containerOf, fromCatalog, presetOf} from '@/lib/board';
-import {exportJson, exportPng, readBoardFile} from '@/lib/files';
+import {exportImage, exportJson, readBoardFile} from '@/lib/files';
 import {newItemId, POOL} from '@/lib/ids';
 import type {ContainerId} from '@/lib/ids';
 import {toast} from '@/lib/toast';
@@ -65,8 +66,12 @@ export default function App() {
     flushSync(() => setExporting({signed}));
     try {
       if (!shareRef.current) return;
-      await exportPng(shareRef.current, board.title);
-      toast(signed || !board.credit ? '图片已导出' : uploads ? '图片已导出。含自己上传的图片，所以不带模板署名' : '图片已导出。没能检查内容，所以不带模板署名和二维码');
+      const result = await exportImage(shareRef.current, board.title);
+      const note = signed || !board.credit ? '' : uploads ? '含自己上传的图片，所以不带模板署名' : '没能检查内容，所以不带模板署名和二维码';
+      if (result.via === 'preview') setModal({kind: 'image', dataUrl: result.dataUrl});
+      // Share panels and the preview speak for themselves; only say "saved" when it was.
+      const done = result.via === 'album' ? '已保存到相册' : result.via === 'downloaded' ? '图片已导出' : '';
+      if (result.via !== 'cancelled' && (done || note)) toast([done, note].filter(Boolean).join('。'));
     }
     catch (e) { console.error({event: 'export_png_failed', title: board.title, error: e}); toast('导出失败，请重试或先保存 JSON'); }
     finally { setExporting(null); }
@@ -117,6 +122,7 @@ export default function App() {
     {modal?.kind === 'row' && rowIndex >= 0 && <RowDialog row={modal.row} index={rowIndex} total={board.rows.length} onClose={closeModal}/>}
     {modal?.kind === 'template' && <TemplateDialog onClose={closeModal}/>}
     {modal?.kind === 'share' && <ShareDialog onClose={closeModal}/>}
+    {modal?.kind === 'image' && <ImageDialog dataUrl={modal.dataUrl} onClose={closeModal}/>}
     {incoming?.status === 'ready' && <ConfirmDialog title={incoming.kind === 'template' ? '用这个模板？' : '打开别人分享的榜单？'} description={`「${incoming.title}」· ${incoming.count} 个选手${incoming.credit?.author ? `，模板来自 @${incoming.credit.author}` : ''}。会替换你当前的画布，可以撤销。`} confirmLabel="打开" onConfirm={() => { dispatch({type: 'loadTemplate', board: incoming.board(board)}); toast(incoming.kind === 'template' ? `已换成「${incoming.title}」` : '已打开分享的榜单'); }} onClose={clearIncomingShare}/>}
     {incoming?.status === 'error' && <ConfirmDialog title="链接打不开" description={incoming.error} confirmLabel="知道了" onConfirm={() => {}} onClose={clearIncomingShare}/>}
     {modal?.kind === 'reset' && <ConfirmDialog title="全部移回待定区？" description="所有选手回到待定区，标题和等级保留。可以撤销。" confirmLabel="移回待定区" onConfirm={() => dispatch({type: 'resetPlacements'})} onClose={closeModal}/>}

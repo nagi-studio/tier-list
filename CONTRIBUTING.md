@@ -1,5 +1,11 @@
 # 投稿模板
 
+> **懒人版**：在 Toy 里点 ⋯ → 保存 JSON，然后把文件丢给你的 coding agent（Claude Code、Codex 等），跟它说：
+>
+> 「把这个 JSON 贡献成 https://github.com/nagi-studio/tier-list 的模板，阅读仓库里的 CONTRIBUTING.md 发 PR」
+>
+> 剩下的它会照着这份说明做完。下面的内容是写给它（和想自己动手的人）看的。
+
 ## 目录
 
 ```
@@ -43,6 +49,16 @@ templates/milk-tea/          ← 小写英文和短横线
 | `description`、`tags` | | 显示在模板中心 |
 
 用 VS Code 编辑时，`$schema` 那行会提供补全和报错提示。
+
+## 从导出的 JSON 转
+
+Toy 里「保存 JSON」得到的是整块画布，和 `template.json` 的对应关系：
+
+- `title` → `title`
+- `rows[].label` / `rows[].color` → `tiers: [{"label": …, "color": …}]`（正好是某个预设的话直接写预设名）
+- 所有选手（`rows[].items` 和 `pool`）→ `items`，保留 `name`、`icon`、`emoji`
+- `image` 是 base64 的 data URL：解码存进 `images/`，`items[].image` 写相对路径，再跑 `bun run images`
+- 要不要用 `items[].tier` 保留作者自己的排位、`bilibili` UID 填什么，先问投稿人
 
 ## 图片
 

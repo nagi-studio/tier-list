@@ -7,5 +7,6 @@ export type EditorModal =
   | {kind: 'template'}
   | {kind: 'share'}
   | {kind: 'reset'}
-  | {kind: 'import'; board: Board};
+  | {kind: 'import'; board: Board}
+  | {kind: 'image'; dataUrl: string};
 export type DialogProps = {onClose: () => void};

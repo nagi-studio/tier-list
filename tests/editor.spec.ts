@@ -269,3 +269,24 @@ test('narrow phones: nothing is wider than the screen and the export button is f
   await context.close();
  }
 });
+test('in the Bilibili app, export saves to the album, else opens the picture-share panel',async({page})=>{
+ const fake=(abilities: string)=>`window.__saved=[];window.toy={isSupport:async a=>${abilities}.includes(a),checkInputSafety:async()=>({passed:true,status:'ok'}),saveImageToAlbum:async i=>{window.__saved.push(['album',i.base64Data])},sharePicture:async i=>{window.__saved.push(['share',i.base64Data])}};`;
+ const saved=()=>page.evaluate(()=>(window as unknown as {__saved:[string,string][]}).__saved);
+ let downloaded=false;page.on('download',()=>{downloaded=true;});
+ await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body:fake(`['checkInputSafety','saveImageToAlbum','sharePicture']`)}));await page.reload();
+ await page.getByRole('button',{name:'导出图片'}).click();await expect(page.getByText('已保存到相册')).toBeVisible();
+ const [[via,data]]=await saved() as [[string,string]];expect(via).toBe('album');
+ expect(data).not.toContain('data:');expect(Buffer.from(data,'base64').subarray(1,4).toString()).toBe('PNG');
+ // Preview pages and older apps can't write to the album: the share panel takes over, and nothing claims "saved"
+ await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body:fake(`['checkInputSafety','sharePicture']`)}));await page.reload();
+ await page.getByRole('button',{name:'导出图片'}).click();await expect.poll(saved).toHaveLength(1);
+ expect((await saved())[0]?.[0]).toBe('share');await expect(page.getByText('已保存到相册')).toHaveCount(0);expect(downloaded).toBe(false);
+});
+test('phone browser without a share sheet: the image opens for a long-press save',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await noSdk(context);const page=await context.newPage();await page.goto('/');
+ await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:undefined});});
+ let downloaded=false;page.on('download',()=>{downloaded=true;});
+ await page.getByRole('button',{name:'导出图片'}).click();
+ await expect(page.getByRole('dialog',{name:'长按图片保存'}).locator('img')).toHaveAttribute('src',/^data:image\/png;base64,/);
+ expect(downloaded).toBe(false);await context.close();
+});
