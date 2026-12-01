@@ -3,7 +3,8 @@ import type {DialogProps} from './types';
 import type {TemplateId} from '@/lib/ids';
 import type {CommunityEntry} from '@/lib/community';
 import {useState} from 'react';
-import {ExternalLink, Loader2, PlayCircle} from 'lucide-react';
+import {Loader2, PlayCircle} from 'lucide-react';
+import GithubIcon from '@lobehub/icons/es/Github/components/Mono';
 import FollowButton from '@/components/FollowButton';
 import Avatar from '@/components/Avatar';
 import Modal from '@/components/Modal';
@@ -68,6 +69,6 @@ export default function TemplateDialog({onClose}: DialogProps) {
     <div className="template-grid">{BUILTIN.map(({key, ...t}) => <TemplateCard key={key} {...t} onClick={() => useBuiltin({key, ...t})}/>)}</div>
     <h3 className="section-title">社区模板 <span className="count">{community.length}</span></h3>
     <div className="template-grid">{community.map(t => <TemplateCard key={t.id} {...t} busy={loading === t.id} onClick={() => useCommunity(t)}/>)}</div>
-    <a className="contribute" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noreferrer"><ExternalLink size={15}/>投稿你的模板：GitHub Nagi-Studio/tier-list</a>
+    <a className="contribute" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noreferrer">投稿你的模板：<GithubIcon size={15}/>Nagi-Studio/tier-list</a>
   </Modal>;
 }
