@@ -10,6 +10,7 @@ export type Model = z.infer<typeof modelSchema>;
 export const sourceSchema = z.object({
   collectedAt: z.string(),
   sources: z.array(z.object({title: z.string(), url: z.url(), accessedAt: z.string()})),
+  extras: z.string().optional(),
   flagshipRule: z.string(), counts: z.object({models: z.number(), flagships: z.number(), scored: z.number()}),
 });
 export const feedSchema = z.object({models: z.array(modelSchema).min(1), source: sourceSchema});

@@ -77,6 +77,8 @@ import * as SnowflakeStyle from '@lobehub/icons/es/Snowflake/style';
 import OpenChatIcon from '@lobehub/icons/es/OpenChat/components/Mono';
 import * as OpenChatStyle from '@lobehub/icons/es/OpenChat/style';
 import DbrxIcon from '@lobehub/icons/es/Dbrx/components/Mono';
+import DevinIcon from '@lobehub/icons/es/Devin/components/Color';
+import * as DevinStyle from '@lobehub/icons/es/Devin/style';
 import * as DbrxStyle from '@lobehub/icons/es/Dbrx/style';
 
 type BrandStyle = {
@@ -123,6 +125,7 @@ const brands: Record<string, BrandEntry> = {
   snowflake: [SnowflakeIcon, SnowflakeStyle],
   openchat: [OpenChatIcon, OpenChatStyle],
   dbrx: [DbrxIcon, DbrxStyle],
+  cognition: [DevinIcon, DevinStyle, {color: undefined}], // Devin is Cognition's product; its Color mark keeps its own colors
 };
 
 export const brandKeys = Object.keys(brands);

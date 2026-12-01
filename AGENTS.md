@@ -20,7 +20,7 @@ Edit the source, then regenerate:
 | --- | --- | --- |
 | `public/community/**`, `src/data/community.json` | `templates/` | `bun run templates` |
 | `templates/schema.json` | `src/lib/template.ts` | `bun run schema` |
-| `src/data/models.json`, `public/logos/` | Artificial Analysis | `bun scripts/sync-aa.ts` (also runs daily in `.github/workflows/sync-models.yml`; the Toy picks the new list up from jsDelivr without a release) |
+| `src/data/models.json`, `public/logos/` | Artificial Analysis, plus `src/data/extra-models.json` (hand-kept models AA doesn't list) | `bun scripts/sync-aa.ts` (also runs daily in `.github/workflows/sync-models.yml`; the Toy picks the new list up from jsDelivr without a release) |
 
 ## Changing the app
 

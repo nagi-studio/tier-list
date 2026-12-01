@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import sharp from 'sharp';
 import {modelIdSchema} from '../src/lib/ids';
+import {modelSchema} from '../src/lib/modelFeed';
 import type {Model} from '../src/lib/catalog.ts';
 // Sync the AI model catalog from Artificial Analysis public pages.
 // Usage: bun scripts/sync-aa.ts               → writes src/data/models.json + src/data/models-source.json
@@ -88,6 +89,11 @@ const models: Model[] = releases.map(r => ({
   ...(r.isOpenWeights ? {open: true} : {}),
   ...(r.isDeprecated ? {deprecated: true} : {}),
 })).map(withLogo);
+// Models AA doesn't list (no public API to benchmark), kept by hand in src/data/extra-models.json. They have no
+// score; once AA lists one under the same id, AA's entry wins.
+const extras = z.array(modelSchema.extend({source: z.url()})).parse(JSON.parse(await readFile('src/data/extra-models.json', 'utf8')));
+const listed = new Set(models.map(m => m.id));
+models.push(...extras.filter(m => !listed.has(m.id)).map(({source: _, ...m}) => m));
 const best: Record<string, Model> = {};
 for (const m of models) if (m.score && !m.deprecated && (!best[m.provider] || m.score > (best[m.provider]?.score ?? -Infinity))) best[m.provider] = m;
 for (const m of models) if (m.score && !m.deprecated && (m.score >= FRONTIER || (best[m.provider] === m && m.score >= FLAGSHIP_MIN))) m.flagship = true;
@@ -101,7 +107,8 @@ await writeFile('src/data/models-source.json', JSON.stringify({
     {title: 'Artificial Analysis — Models (Releases)', url: 'https://artificialanalysis.ai/models/releases', accessedAt: today},
     {title: 'Artificial Analysis — LLM Leaderboard', url: 'https://artificialanalysis.ai/leaderboards/models', accessedAt: today},
   ],
+  extras: 'src/data/extra-models.json: models AA does not list, added by hand without a score.',
   flagshipRule: `Each creator's highest Intelligence Index model if ≥ ${FLAGSHIP_MIN}, plus any model ≥ ${FRONTIER}. Deprecated models excluded.`,
   counts: {models: models.length, flagships: models.filter(m => m.flagship).length, scored: models.filter(m => m.score).length},
 }, null, 2) + '\n');
-console.log(`${models.length} models, flagships:`, models.filter(m => m.flagship).map(m => `${m.name} ${m.score}`).join(', '));
+console.log(`${models.length} models, flagships:`, models.filter(m => m.flagship).map(m => `${m.name} ${m.score ?? "(no score)"}`).join(', '));

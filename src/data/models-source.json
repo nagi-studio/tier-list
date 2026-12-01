@@ -12,10 +12,11 @@
       "accessedAt": "2026-12-01"
     }
   ],
+  "extras": "src/data/extra-models.json: models AA does not list, added by hand without a score.",
   "flagshipRule": "Each creator's highest Intelligence Index model if ≥ 30, plus any model ≥ 49. Deprecated models excluded.",
   "counts": {
-    "models": 543,
-    "flagships": 20,
-    "scored": 88
+    "models": 545,
+    "flagships": 22,
+    "scored": 89
   }
 }
