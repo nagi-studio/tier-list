@@ -1,18 +1,14 @@
-// AI model catalog (synced from Artificial Analysis by scripts/sync-aa.ts) and helpers to browse it.
-import {z} from 'zod';
-import {modelIdSchema} from './ids';
-import {itemSchema} from './board.ts';
+// AI model catalog (synced from Artificial Analysis by scripts/sync-aa.ts, refreshed from the CDN by modelFeed.ts)
+// and helpers to browse it.
 import rawModels from '../data/models.json';
 import rawSource from '../data/models-source.json';
+import {feedSchema, pickFeed, readSavedFeed} from './modelFeed.ts';
 
-export const modelSchema = itemSchema.omit({id: true, catalogId: true}).extend({id: modelIdSchema, provider: z.string(), date: z.string()});
-export type Model = z.infer<typeof modelSchema>;
-export const models = z.array(modelSchema).parse(rawModels);
-export const source = z.object({
-  collectedAt: z.string(),
-  sources: z.array(z.object({title: z.string(), url: z.url(), accessedAt: z.string()})),
-  flagshipRule: z.string(), counts: z.object({models: z.number(), flagships: z.number(), scored: z.number()}),
-}).parse(rawSource);
+export {modelSchema} from './modelFeed.ts';
+import type {Model} from './modelFeed.ts';
+export type {Model};
+const feed = pickFeed(feedSchema.parse({models: rawModels, source: rawSource}), readSavedFeed());
+export const {models, source} = feed;
 
 export const flagships = models.filter(m => m.flagship);
 /** The top model of each provider, best first: a varied sample for previews (no two Claudes side by side). */

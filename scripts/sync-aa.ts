@@ -58,6 +58,8 @@ const releases = z.array(z.object({
   slug: modelIdSchema, name: z.string(), creator: z.object({name: z.string(), slug: z.string(), logo: z.string().nullish()}),
   intelligenceIndex: z.number().nullish(), releaseDate: z.string(), isOpenWeights: z.boolean().nullish(), isDeprecated: z.boolean().nullish(),
 })).parse(extractArray(await flight('/models/releases'), 'releases'));
+// A page that half-loaded or changed shape must not replace the catalog with a stub.
+if (releases.length < 100) throw Error(`only ${releases.length} releases found — AA page layout changed?`);
 // Logos for creators LobeHub doesn't cover, keyed by creator name (what models.json stores as `provider`).
 const logos = new Map<string, string>();
 for (const creator of new Map(releases.map(r => [r.creator.slug, r.creator])).values()) {

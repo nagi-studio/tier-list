@@ -3,6 +3,9 @@ import sharp from 'sharp';
 import jsQR from 'jsqr';
 import {must} from './helpers';
 import {boardSchema} from '../src/lib/board';
+import {readFileSync} from 'node:fs';
+// The bundled model list (best first), read directly: the catalog module imports JSON, which Playwright cannot load.
+const models=JSON.parse(readFileSync(new URL('../src/data/models.json',import.meta.url),'utf8')) as {name:string;provider:string}[];
 import {test,expect} from '@playwright/test';
 const state=async(page: Page)=>boardSchema.parse(await page.evaluate((): unknown=>JSON.parse(localStorage.getItem('tier-studio-v1') ?? 'null')));
 // Keep tests deterministic: no real Toy SDK (it needs a Bilibili login). Tests that need one stub it.
@@ -167,6 +170,7 @@ test('random drags across tiers never crash the page (tile ping-pong between con
  // loop within one frame until React threw "Maximum update depth exceeded" and the page went blank.
  test.setTimeout(120_000);
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const ids=async()=>{const b=await state(page);return new Set(b.rows.flatMap(r=>r.items).concat(b.pool).map(i=>i.id)).size;};const before=await ids();
  let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<30;i++){
   const tiles=await page.locator('.tile').all();const src=must(tiles[Math.floor(rnd()*tiles.length)]);const sb=await src.boundingBox({timeout:1000}).catch(()=>null);
@@ -179,7 +183,7 @@ test('random drags across tiers never crash the page (tile ping-pong between con
  }
  expect(errors).toEqual([]);
  await expect(page.locator('.app-shell')).toBeVisible();
- expect(new Set((await state(page)).rows.flatMap(r=>r.items).concat((await state(page)).pool).map(i=>i.id)).size).toBe(14);
+ expect(await ids()).toBe(before);
 });
 test('follow button turns into 已关注 once the visitor follows the Toy author',async({page})=>{
  const fake=`window.__following=false;window.toy={isSupport:async a=>a==='getAuthorRelation'||a==='checkInputSafety',checkInputSafety:async()=>({passed:true,status:'ok'}),getAuthorRelation:async()=>({status:'ok',data:{isFollowing:window.__following}})};`;
@@ -197,7 +201,7 @@ test('provider combobox: search, pick, closes, and the filtered models show',asy
  await page.getByRole('option',{name:/StepFun/}).click();
  await expect(page.getByRole('option')).toHaveCount(0); // popover closed
  await expect(page.getByRole('button',{name:'筛选厂商'})).toContainText('StepFun');
- await expect(page.locator('.catalog-item').first()).toContainText('Step 5 Preview');
+ await expect(page.locator('.catalog-item').first()).toContainText(must(models.find(m=>m.provider==='StepFun')).name);
  await expect(page.locator('.catalog-item').first()).toBeInViewport();
  await expect(page.locator('.library-foot')).toBeInViewport({ratio:1});
 });

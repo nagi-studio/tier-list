@@ -4,6 +4,8 @@ import {creditLegacyBoard, starterBoard} from './lib/builtins';
 import {initEditorStore, dispatch, STORAGE_KEY} from './store/editor';
 import {readIncomingShare} from './lib/share';
 import {watchToyAuthorFollow} from './lib/following';
+import {source} from './lib/catalog';
+import {refreshFeed} from './lib/modelFeed';
 import './styles/index.css';
 
 initEditorStore({
@@ -28,3 +30,4 @@ watchToyAuthorFollow();
 const root = document.getElementById('root');
 if (!root) throw Error('Missing root element');
 createRoot(root).render(<App/>);
+void refreshFeed(source.collectedAt);

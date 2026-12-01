@@ -1,0 +1,32 @@
+name: Sync models
+# Daily model list from Artificial Analysis. The Toy fetches src/data/models*.json from jsDelivr, so a
+# commit here reaches players without a new Toy release.
+on:
+  schedule:
+    - cron: '17 1 * * *' # 09:17 Beijing time
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sync-models
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/sync-aa.ts
+      - name: Commit when the model list changed
+        run: |
+          if git diff --quiet -- src/data/models.json; then
+            echo 'Model list unchanged'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898699+github-actions[bot]@users.noreply.github.com'
+          git add src/data/models.json src/data/models-source.json public/logos
+          git commit -m 'Update model list'
+          git push
+          for f in models.json models-source.json; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/src/data/$f" > /dev/null || echo "jsDelivr purge failed for $f"
+          done
