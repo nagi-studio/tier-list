@@ -79,15 +79,28 @@ test('right-click menus and the trash',async({page})=>{
  await page.getByRole('button',{name:'编辑等级 A',exact:true}).click({button:'right'});await page.getByRole('menuitem',{name:'删除这一级'}).click();
  await expect.poll(async()=>(await state(page)).rows.map(r=>r.label).join(',')).toBe('S+,S,B,C,D');
  expect((await state(page)).pool.some(i=>i.id===first.id)).toBe(true);
- // Drag a tile into the trash, then undo from the toast
+ // Drag a tile into the trash, then undo from the toolbar
  const dragTo=async(from: Locator,getTarget: ()=>Locator)=>{const h=must(await from.boundingBox());await page.mouse.move(h.x+h.width/2,h.y+h.height/2);await page.mouse.down();await page.mouse.move(h.x+h.width/2+10,h.y+h.height/2+10,{steps:3});await expect(page.locator('.trash.visible')).toBeVisible();const t=must(await getTarget().boundingBox());await page.mouse.move(t.x+t.width/2,t.y+t.height/2,{steps:20});await expect(page.locator('.trash.over')).toBeVisible();await page.mouse.up();};
  await dragTo(page.locator(`[data-item-id="${second.id}"] .drag-handle`),()=>page.locator('.trash'));
  await expect.poll(async()=>(await state(page)).pool.some(i=>i.id===second.id)).toBe(false);
- await page.getByRole('button',{name:'撤销'}).last().click();
+ await page.locator('.icon-btn[aria-label="撤销"]').click(); // the toolbar button, not the row-deletion toast's
  await expect.poll(async()=>(await state(page)).pool.some(i=>i.id===second.id)).toBe(true);
  // Drag a whole tier into the trash
  await dragTo(page.getByRole('button',{name:'编辑等级 D',exact:true}),()=>page.locator('.trash'));
  await expect.poll(async()=>(await state(page)).rows.map(r=>r.label).join(',')).toBe('S+,S,B,C');
+});
+test('the trash catches a tile dropped near it, without a toast, so deletes can follow one another',async({page})=>{
+ const s=await state(page),ids=[must(s.pool[0]).id,must(s.pool[1]).id];
+ for(const id of ids){
+  const h=must(await page.locator(`[data-item-id="${id}"] .drag-handle`).boundingBox());
+  await page.mouse.move(h.x+h.width/2,h.y+h.height/2);await page.mouse.down();await page.mouse.move(h.x+h.width/2+10,h.y+h.height/2+10,{steps:3});
+  const t=must(await page.locator('.trash').boundingBox());
+  await page.mouse.move(t.x+t.width+30,t.y-30,{steps:15}); // beside the pill, not on it
+  await expect(page.locator('.trash.over')).toBeVisible();
+  await page.mouse.up();
+  await expect.poll(async()=>(await state(page)).pool.some(i=>i.id===id)).toBe(false);
+ }
+ await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 });
 test('community template with logos, then share link round-trip',async({page,browser})=>{
  await page.getByRole('button',{name:'模板中心'}).click();

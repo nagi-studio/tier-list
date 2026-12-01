@@ -1,9 +1,9 @@
 import {useRef, useState} from 'react';
-import type {CollisionDetection, DndContextProps, UniqueIdentifier} from '@dnd-kit/core';
+import type {CollisionDetection, DndContextProps, Modifier, UniqueIdentifier} from '@dnd-kit/core';
 import type {Board as BoardState, Item, Row} from '@/lib/board';
 import {createDragParser, rowDragId} from './drag';
 import type {DragNode, DragSource} from './drag';
-import {POOL} from '@/lib/ids';
+import {POOL, TRASH} from '@/lib/ids';
 import type {ItemId, ContainerId} from '@/lib/ids';
 import {DndContext, DragOverlay, MouseSensor, TouchSensor, KeyboardSensor, useSensor, useSensors, pointerWithin, rectIntersection, closestCenter} from '@dnd-kit/core';
 import {SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy} from '@dnd-kit/sortable';
@@ -26,7 +26,7 @@ import {dispatch, getEditorState} from '@/store/editor';
 // ("Maximum update depth exceeded" → blank page). While `settling.current` is set we keep the last target.
 type Settle = {settling: boolean; lastOver: UniqueIdentifier | null};
 function collisionFor(parse: ReturnType<typeof createDragParser>, settle: Settle): CollisionDetection {
-  const detect = collisionPolicy(parse);
+  const detect = collisionPolicy(parse, () => settle.lastOver === TRASH);
   return args => {
     if (settle.settling && settle.lastOver != null) return [{id: settle.lastOver}];
     const hits = detect(args);
@@ -35,10 +35,30 @@ function collisionFor(parse: ReturnType<typeof createDragParser>, settle: Settle
   };
 }
 
-function collisionPolicy(parse: ReturnType<typeof createDragParser>): CollisionDetection {
+// The trash catches a drop near it, not only on it: within TRASH_REACH px of the pill (half again upward, where
+// the hand comes from). Once caught it holds until the pointer is TRASH_HOLD px away, so it doesn't flicker.
+const TRASH_REACH = 40, TRASH_HOLD = 72;
+function nearTrash(args: Parameters<CollisionDetection>[0], ids: UniqueIdentifier[], holding: boolean) {
+  const m = holding ? TRASH_HOLD : TRASH_REACH, p = args.pointerCoordinates, c = args.collisionRect;
+  return ids.filter(id => {
+    const r = args.droppableRects.get(id);
+    if (!r) return false;
+    if (!p) return c.top < r.bottom && c.bottom > r.top && c.left < r.right && c.right > r.left; // keyboard drags
+    return p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m * 1.5 && p.y <= r.bottom + m;
+  }).map(id => ({id}));
+}
+
+/** Near the trash, the dragged tile jumps onto it (and shrinks, in CSS), so it reads as caught. */
+const snapToTrash: Modifier = ({transform, over, active}) => {
+  const start = active?.rect.current.initial;
+  if (over?.id !== TRASH || !start) return transform;
+  return {...transform, x: over.rect.left + over.rect.width / 2 - start.left - start.width / 2, y: over.rect.top + over.rect.height / 2 - start.top - start.height / 2};
+};
+
+function collisionPolicy(parse: ReturnType<typeof createDragParser>, holdingTrash: () => boolean): CollisionDetection {
   return args => {
     const nodes = args.droppableContainers.map(container => ({container, node: parse(container.id)}));
-    const trash = pointerWithin({...args, droppableContainers: nodes.filter(({node}) => node?.kind === 'trash').map(({container}) => container)});
+    const trash = nearTrash(args, nodes.filter(({node}) => node?.kind === 'trash').map(({container}) => container.id), holdingTrash());
     if (trash.length) return trash;
     const rest = nodes.filter(({node}) => node && node.kind !== 'trash');
     if (parse(args.active.id)?.kind === 'row') return closestCenter({...args, droppableContainers: rest.filter(({node}) => node?.kind === 'row').map(({container}) => container)});
@@ -56,6 +76,7 @@ function collisionPolicy(parse: ReturnType<typeof createDragParser>): CollisionD
 /** The exportable tier list plus the pool, sharing one drag context. `ref` points at the export canvas. */
 export default function Board({board, dragId, touch, onEditItem, onEditRow, onNewItem}: {board: BoardState; dragId?: ItemId; touch: boolean; onEditItem: (item: Item) => void; onEditRow: (row: Row) => void; onNewItem: (target: ContainerId) => void}) {
   const [source, setSource] = useState<DragSource | null>(null);
+  const [overTrash, setOverTrash] = useState(false);
   // "模板来自 @作者" only beside content that passed the check and holds no uploaded pictures (the check can't
   // see images), and not while the title is mid-edit — the same rule exports follow, since screenshots exist.
   const [editingTitle, setEditingTitle] = useState(false);
@@ -84,10 +105,12 @@ export default function Board({board, dragId, touch, onEditItem, onEditRow, onNe
     useSensor(TouchSensor, {activationConstraint: {delay: 180, tolerance: 7}}),
     useSensor(KeyboardSensor, {coordinateGetter: sortableKeyboardCoordinates}),
   );
+  const endDrag = () => { setSource(null); setOverTrash(false); delete document.documentElement.dataset.dragging; };
   const ranked = board.rows.reduce((n, r) => n + r.items.length, 0);
   const dragging = dragId && allItems(board).find(i => i.id === dragId);
   return <DndContext sensors={sensors} collisionDetection={collision} accessibility={accessibility}
     onDragStart={({active}) => {
+      document.documentElement.dataset.dragging = ''; // hides toasts, which sit where the trash appears
       const node = parse(active.id);
       if (node?.kind === 'item' || node?.kind === 'row') {
         setSource(node);
@@ -95,6 +118,7 @@ export default function Board({board, dragId, touch, onEditItem, onEditRow, onNe
       }
     }}
     onDragOver={({over}) => {
+      setOverTrash(over?.id === TRASH);
       if (source?.kind !== 'item') return;
       const before = getEditorState().board;
       dispatch({type: 'dragOver', target: itemTarget(over ? parse(over.id) : null)});
@@ -105,14 +129,14 @@ export default function Board({board, dragId, touch, onEditItem, onEditRow, onNe
     }}
     onDragEnd={({over}) => {
       const target = over ? parse(over.id) : null;
-      if (source?.kind === 'item') endItemDrag({target: itemTarget(target), itemId: source.id});
+      if (source?.kind === 'item') endItemDrag({target: itemTarget(target)});
       else if (source?.kind === 'row') {
         if (target?.kind === 'trash') deleteRow(source.id);
         else if (target?.kind === 'row') dispatch({type: 'moveRowTo', id: source.id, overId: target.id});
       }
-      setSource(null);
+      endDrag();
     }}
-    onDragCancel={() => { dispatch({type: 'dragCancel'}); setSource(null); }}>
+    onDragCancel={() => { dispatch({type: 'dragCancel'}); endDrag(); }}>
     <div className="export-canvas">
       <div className="board-heading">
         <TitleInput key={board.title} title={board.title} onEditingChange={setEditingTitle}/>
@@ -128,6 +152,6 @@ export default function Board({board, dragId, touch, onEditItem, onEditRow, onNe
     <button type="button" className="add-row" onClick={() => dispatch({type: 'addRow'})} disabled={board.rows.length >= MAX_ROWS}><Plus size={15}/>添加等级</button>
     <Trash dragKind={source?.kind}/>
     <Pool items={board.pool} rankedCount={ranked} touch={touch} onEditItem={onEditItem} onAddItem={() => onNewItem(POOL)}/>
-    <DragOverlay>{dragging ? <TileFace item={dragging}/> : null}</DragOverlay>
+    <DragOverlay modifiers={[snapToTrash]} className={overTrash ? 'overlay-in-trash' : undefined} dropAnimation={overTrash ? null : undefined}>{dragging ? <TileFace item={dragging}/> : null}</DragOverlay>
   </DndContext>;
 }
