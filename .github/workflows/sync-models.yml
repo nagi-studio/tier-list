@@ -3,7 +3,7 @@ name: Sync models
 # commit here reaches players without a new Toy release.
 on:
   schedule:
-    - cron: '17 1 * * *' # 09:17 Beijing time
+    - cron: '17 1 * * *' # 01:17 UTC
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,6 +27,7 @@ jobs:
           git add src/data/models.json src/data/models-source.json public/logos
           git commit -m 'Update model list'
           git push
+          sleep 60 # let jsDelivr see the new commit before purging, or it re-caches the old one
           for f in models.json models-source.json; do
             curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/src/data/$f" > /dev/null || echo "jsDelivr purge failed for $f"
           done

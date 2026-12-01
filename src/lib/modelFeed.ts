@@ -47,8 +47,9 @@ export async function refreshFeed(current: string) {
   for (const base of FEED_BASES) {
     try {
       const source = sourceSchema.parse(await getJson(`${base}models-source.json`));
-      if (source.collectedAt <= current) return;
+      if (source.collectedAt <= current) continue; // CDN nodes can lag hours behind each other
       const feed = feedSchema.parse({models: await getJson(`${base}models.json`), source});
+      if (feed.models.length !== source.counts.models) continue; // the two files came from different syncs
       localStorage.setItem(FEED_KEY, JSON.stringify(feed));
       return;
     } catch { /* try the next CDN host; offline or blocked just keeps the current list */ }
