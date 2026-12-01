@@ -16,8 +16,8 @@ export const feedSchema = z.object({models: z.array(modelSchema).min(1), source:
 export type Feed = z.infer<typeof feedSchema>;
 
 export const FEED_KEY = 'tier-list:model-feed';
-// gcore is the jsDelivr host most often reachable from mainland China; the others serve everyone else.
-const FEED_BASES = ['https://cdn.jsdelivr.net', 'https://gcore.jsdelivr.net', 'https://fastly.jsdelivr.net'].map(host => `${host}/gh/nagi-studio/tier-list@main/src/data/`);
+// Ordered by a Globalping test from mainland China (2026-12): gcore 8/8, fastly 8/8, cdn 6/8.
+const FEED_BASES = ['https://gcore.jsdelivr.net', 'https://fastly.jsdelivr.net', 'https://cdn.jsdelivr.net'].map(host => `${host}/gh/nagi-studio/tier-list@main/src/data/`);
 
 /**
  * The saved feed when it is valid and newer than the bundled one, else the bundled one. Logos only exist for
