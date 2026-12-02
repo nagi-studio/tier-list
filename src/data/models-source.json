@@ -1,15 +1,15 @@
 {
-  "collectedAt": "2026-12-01",
+  "collectedAt": "2026-12-02",
   "sources": [
     {
       "title": "Artificial Analysis — Models (Releases)",
       "url": "https://artificialanalysis.ai/models/releases",
-      "accessedAt": "2026-12-01"
+      "accessedAt": "2026-12-02"
     },
     {
       "title": "Artificial Analysis — LLM Leaderboard",
       "url": "https://artificialanalysis.ai/leaderboards/models",
-      "accessedAt": "2026-12-01"
+      "accessedAt": "2026-12-02"
     }
   ],
   "extras": "src/data/extra-models.json: models AA does not list, added by hand without a score.",
