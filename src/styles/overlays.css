@@ -76,7 +76,13 @@
 .template-main:disabled{opacity:1}
 .template-main:last-child{padding-bottom:14px}
 .template-preview{display:flex;align-items:center;margin-bottom:8px;min-height:28px}
-.template-preview .logo{box-shadow:0 0 0 2px var(--bg)}
+/* Ranked left to right, so each logo sits on top of the one after it */
+.template-preview .logo{position:relative;box-shadow:0 0 0 2px var(--bg)}
+.template-preview .logo:nth-child(1){z-index:5}
+.template-preview .logo:nth-child(2){z-index:4}
+.template-preview .logo:nth-child(3){z-index:3}
+.template-preview .logo:nth-child(4){z-index:2}
+.template-preview .logo:nth-child(5){z-index:1}
 .template-preview .logo+.logo{margin-left:-6px}
 .template-preview .spin{margin-left:8px;color:var(--muted)}
 .template-main strong{font-size:15px}
