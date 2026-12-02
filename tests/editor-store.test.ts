@@ -70,6 +70,16 @@ test('store persists committed boards, skips live drag frames, and falls back on
   assert.equal(must(boardSchema.parse(JSON.parse(storage.getItem('k') ?? 'null')).rows[0]).items.length, 1);
 });
 
+test('removing a missing item is a no-op that adds no undo step', () => {
+  let s = start();
+  const id = must(s.board.pool[0]).id;
+  s = editorReducer(s, {type: 'removeItem', id});
+  assert.equal(s.past.length, 1);
+  const before = s;
+  s = editorReducer(s, {type: 'removeItem', id});
+  assert.equal(s, before);
+});
+
 test('dropping a tile on the trash deletes it in one undoable step', () => {
   let s = start();
   const id = must(s.board.pool[0]).id;
