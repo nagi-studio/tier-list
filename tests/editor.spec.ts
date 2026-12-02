@@ -15,8 +15,10 @@ const fakeSdk=async(page: Page)=>{
  const body=`window.toy={isSupport:async a=>a==='checkInputSafety',checkInputSafety:async({text})=>text.includes('违规')?{passed:false,status:'rejected'}:{passed:true,status:'ok'}};`;
  await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body}));await page.reload();
 };
+/** Toolbar 导出图片 opens the export options; 保存图片 makes the image. */
+const exportImage=async(page: Page)=>{await page.getByRole('button',{name:'导出图片'}).click();await page.getByRole('button',{name:'保存图片'}).click();};
 const exportAndDecode=async(page: Page,file: string)=>{
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'导出图片'}).click();await (await dl).saveAs(file);
+ const dl=page.waitForEvent('download');await exportImage(page);await (await dl).saveAs(file);
  const {data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  return jsQR(new Uint8ClampedArray(data),info.width,info.height)?.data;
 };
@@ -34,7 +36,7 @@ test('desktop: drag across tiers, edit, undo, templates, persistence and exports
  await page.reload();await expect(page.locator('.tier-label').first()).toHaveText('夯');await expect(page.getByRole('button',{name:'编辑 自定义选手测试',exact:true})).toBeVisible();
  const json=page.waitForEvent('download');await page.getByRole('button',{name:'更多操作'}).click();await page.getByRole('menuitem',{name:'保存 JSON'}).click();const jf=await json;expect(jf.suggestedFilename()).toBe('tier-studio.json');await jf.saveAs('artifacts/tier-studio-export.json');
  await page.getByRole('button',{name:`编辑 ${first.name}`,exact:true}).click();await page.getByRole('radiogroup',{name:'放到哪里'}).getByRole('radio',{name:must((await state(page)).rows[0]).label,exact:true}).click();await page.getByRole('button',{name:'保存',exact:true}).click();await expect(page.locator('.tier-board .brand-avatar')).toHaveCount(1);
- const png=page.waitForEvent('download');await page.getByRole('button',{name:'导出图片',exact:true}).click();const pf=await png;expect(pf.suggestedFilename()).toMatch(/\.png$/);await pf.saveAs('artifacts/tier-studio-export.png');
+ const png=page.waitForEvent('download');await exportImage(page);const pf=await png;expect(pf.suggestedFilename()).toMatch(/\.png$/);await pf.saveAs('artifacts/tier-studio-export.png');
  await page.screenshot({path:'artifacts/tier-studio-desktop.png',fullPage:true});expect(errors).toEqual([]);
 });
 test('mobile: no horizontal overflow, catalog search, edit and real touch drag',async({browser})=>{
@@ -136,12 +138,12 @@ test('template credit, follow link, export QR code and ?tpl= deep link',async({p
  await page.getByRole('button',{name:/编程语言排位/}).click();
  await expect(page.locator('.credit-bar')).toContainText('模板来自 @卡普迪姆');
  await expect(page.locator('.credit-bar .follow-btn')).toHaveAttribute('href','https://space.bilibili.com/312249633');
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'导出图片'}).click();const file='/tmp/tier-list-credit.png';await (await dl).saveAs(file);
+ const dl=page.waitForEvent('download');await exportImage(page);const file='/tmp/tier-list-credit.png';await (await dl).saveAs(file);
  expect(await decodeQr(file)).toBe('https://www.bilibili.com/toy/tier-list/?tpl=programming-languages');
  await expect(page.locator('.qr')).toBeHidden(); // QR only exists in the export
  // Turning the QR off removes it from exports
- await page.getByRole('button',{name:'更多操作'}).click();await page.getByRole('menuitemcheckbox',{name:'导出图片带二维码'}).click();await page.keyboard.press('Escape');
- const dl2=page.waitForEvent('download');await page.getByRole('button',{name:'导出图片'}).click();await (await dl2).saveAs('/tmp/tier-list-noqr.png');
+ await page.getByRole('button',{name:'导出图片'}).click();await page.getByRole('checkbox',{name:/带二维码/}).click();
+ const dl2=page.waitForEvent('download');await page.getByRole('button',{name:'保存图片'}).click();await (await dl2).saveAs('/tmp/tier-list-noqr.png');
  expect(await decodeQr('/tmp/tier-list-noqr.png')).toBeUndefined();
  // Scanning the code lands on the same template, with credit
  await page.goto('/?tpl=drinks');await page.getByRole('button',{name:'打开',exact:true}).click();
@@ -154,7 +156,7 @@ test('the Toy author is followable and credited on the built-in AI template',asy
  await expect(page.locator('.toy-author .follow-btn')).toHaveAttribute('href','https://space.bilibili.com/312249633');
  expect((await state(page)).credit).toEqual({template:'ai-models',author:'卡普迪姆',bilibili:'312249633'});
  await expect(page.locator('.credit-bar')).toContainText('模板来自 @卡普迪姆');
- const dl=page.waitForEvent('download');await page.getByRole('button',{name:'导出图片'}).click();const file='/tmp/tier-list-ai.png';await (await dl).saveAs(file);
+ const dl=page.waitForEvent('download');await exportImage(page);const file='/tmp/tier-list-ai.png';await (await dl).saveAs(file);
  const {data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  expect(jsQR(new Uint8ClampedArray(data),info.width,info.height)?.data).toBe('https://www.bilibili.com/toy/tier-list/?tpl=ai-models');
  expect(info.width).toBe(1080);
@@ -266,7 +268,7 @@ test('content check: bad text is refused where it is typed, and only checked con
  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tier-studio-v1')??'{}');s.title='违规导入';localStorage.setItem('tier-studio-v1',JSON.stringify(s));});await page.reload();
  await expect(page.locator('.credit-bar')).toHaveCount(0);
  let downloaded=false;page.on('download',()=>{downloaded=true;});
- await page.getByRole('button',{name:'导出图片'}).click();await expect(page.getByText('有不能公开的内容，改一下再导出')).toBeVisible();expect(downloaded).toBe(false);
+ await exportImage(page);await expect(page.getByText('有不能公开的内容，改一下再导出')).toBeVisible();expect(downloaded).toBe(false);
  // Uploaded pictures can't be checked: exported without the credit
  await page.getByRole('textbox',{name:'榜单标题'}).fill('正常标题');await page.getByRole('textbox',{name:'榜单标题'}).press('Enter');
  await expect.poll(async()=>(await state(page)).title).toBe('正常标题');
@@ -291,19 +293,50 @@ test('in the Bilibili app, export saves to the album, else opens the picture-sha
  const saved=()=>page.evaluate(()=>(window as unknown as {__saved:[string,string][]}).__saved);
  let downloaded=false;page.on('download',()=>{downloaded=true;});
  await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body:fake(`['checkInputSafety','saveImageToAlbum','sharePicture']`)}));await page.reload();
- await page.getByRole('button',{name:'导出图片'}).click();await expect(page.getByText('已保存到相册')).toBeVisible();
+ await exportImage(page);await expect(page.getByText('已保存到相册')).toBeVisible();
  const [[via,data]]=await saved() as [[string,string]];expect(via).toBe('album');
  expect(data).not.toContain('data:');expect(Buffer.from(data,'base64').subarray(1,4).toString()).toBe('PNG');
  // Preview pages and older apps can't write to the album: the share panel takes over, and nothing claims "saved"
  await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body:fake(`['checkInputSafety','sharePicture']`)}));await page.reload();
- await page.getByRole('button',{name:'导出图片'}).click();await expect.poll(saved).toHaveLength(1);
+ await exportImage(page);await expect.poll(saved).toHaveLength(1);
  expect((await saved())[0]?.[0]).toBe('share');await expect(page.getByText('已保存到相册')).toHaveCount(0);expect(downloaded).toBe(false);
 });
 test('phone browser without a share sheet: the image opens for a long-press save',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await noSdk(context);const page=await context.newPage();await page.goto('/');
  await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:undefined});});
  let downloaded=false;page.on('download',()=>{downloaded=true;});
- await page.getByRole('button',{name:'导出图片'}).click();
+ await exportImage(page);
  await expect(page.getByRole('dialog',{name:'长按图片保存'}).locator('img')).toHaveAttribute('src',/^data:image\/png;base64,/);
  expect(downloaded).toBe(false);await context.close();
+});
+
+test("export can be signed with the exporter’s Bilibili avatar and nickname, only where the SDK can give them",async({page})=>{
+ await expect(page.getByRole('button',{name:'导出图片'})).toBeVisible();
+ await page.getByRole('button',{name:'导出图片'}).click();
+ await expect(page.getByRole('checkbox',{name:/带二维码/})).toBeVisible();await expect(page.getByRole('checkbox',{name:/署上我的名字/})).toHaveCount(0);
+ await page.keyboard.press('Escape');
+ const face='data:image/svg+xml;base64,'+Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>').toString('base64');
+ const body=`window.__profileCalls=0;window.toy={isSupport:async a=>['checkInputSafety','getUserProfile'].includes(a),checkInputSafety:async()=>({passed:true,status:'ok'}),getUserProfile:async()=>{window.__profileCalls++;return {face:${JSON.stringify(face)},uname:'测试排位人'}}};`;
+ await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body}));await page.reload();
+ await page.evaluate(()=>{new MutationObserver(()=>{const el=document.querySelector('.sc-sharer');if(el)(window as unknown as {__sharer:string}).__sharer=el.textContent??'';}).observe(document.body,{subtree:true,childList:true});});
+ // Off by default: no profile request, no name
+ const dl=page.waitForEvent('download');await exportImage(page);await dl;
+ expect(await page.evaluate(()=>(window as unknown as {__profileCalls:number}).__profileCalls)).toBe(0);
+ await page.getByRole('button',{name:'导出图片'}).click();await page.getByRole('checkbox',{name:/署上我的名字/}).click();
+ const dl2=page.waitForEvent('download');await page.getByRole('button',{name:'保存图片'}).click();await dl2;
+ expect(await page.evaluate(()=>(window as unknown as {__sharer?:string}).__sharer)).toBe('@测试排位人 的排位');
+ expect((await state(page)).exportSelf).toBe(true);
+});
+test('share dialog: copy works where the Clipboard API is blocked, and 分享图片 goes to the share panel',async({page})=>{
+ const body=`window.__saved=[];window.toy={isSupport:async a=>['checkInputSafety','saveImageToAlbum','sharePicture'].includes(a),checkInputSafety:async()=>({passed:true,status:'ok'}),saveImageToAlbum:async i=>{window.__saved.push('album')},sharePicture:async i=>{window.__saved.push('share')}};`;
+ await page.context().unroute('**/toy-sdk.js');await page.context().route('**/toy-sdk.js',r=>r.fulfill({contentType:'text/javascript',body}));await page.reload();
+ // Bilibili's iframe has no clipboard-write permission: the async API rejects
+ await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new DOMException('blocked','NotAllowedError'))}});});
+ await page.getByRole('button',{name:'分享',exact:true}).click();await page.getByRole('button',{name:'生成分享链接'}).click();
+ await page.getByRole('button',{name:'复制链接'}).click();await expect(page.getByText('链接已复制')).toBeVisible();
+ await expect(page.getByRole('button',{name:'二维码',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'分享图片（带二维码）'}).click();
+ await expect(page.getByRole('dialog',{name:'分享图片'})).toBeVisible();
+ await page.getByRole('dialog',{name:'分享图片'}).getByRole('button',{name:'分享图片'}).click();
+ await expect.poll(()=>page.evaluate(()=>(window as unknown as {__saved:string[]}).__saved)).toEqual(['share']);
 });

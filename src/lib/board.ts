@@ -47,6 +47,7 @@ export const boardSchema = z.object({
   theme: z.enum(['dark', 'light']).default('dark'),
   credit: creditSchema.optional().catch(undefined),
   exportQr: z.boolean().optional(),
+  exportSelf: z.boolean().optional(),
 }).superRefine((board, ctx) => {
   const ids = new Set<string>();
   const unique = (id: string, path: (string | number)[]) => {
@@ -175,5 +176,6 @@ export const loadTemplate = (board: Board, {title, rows, pool, credit}: Template
   return {...rest, title, rows, pool, ...(credit && {credit})};
 };
 export const toggleExportQr = (board: Board): Board => ({...board, exportQr: board.exportQr === false});
+export const toggleExportSelf = (board: Board): Board => ({...board, exportSelf: !board.exportSelf});
 export const setTitle = (board: Board, title: string): Board => ({...board, title});
 export const toggleTheme = (board: Board): Board => ({...board, theme: board.theme === 'light' ? 'dark' : 'light'});

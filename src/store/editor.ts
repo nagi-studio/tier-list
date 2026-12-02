@@ -25,6 +25,7 @@ export type EditorAction =
   | {type: 'resetPlacements'}
   | {type: 'toggleTheme'}
   | {type: 'toggleExportQr'}
+  | {type: 'toggleExportSelf'}
   | {type: 'undo'}
   | {type: 'redo'}
   | {type: 'dragCancel'}
@@ -68,6 +69,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'setTitle': return commit(B.setTitle(state.board, action.title));
     case 'toggleTheme': return commit(B.toggleTheme(state.board));
     case 'toggleExportQr': return commit(B.toggleExportQr(state.board));
+    case 'toggleExportSelf': return commit(B.toggleExportSelf(state.board));
     case 'importBoard': return commit(action.board);
     case 'undo': {
       const board = state.past.at(-1);

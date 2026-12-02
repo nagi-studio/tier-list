@@ -6,6 +6,7 @@ export type EditorModal =
   | {kind: 'row'; row: Row}
   | {kind: 'template'}
   | {kind: 'share'}
+  | {kind: 'export'; share: boolean}
   | {kind: 'reset'}
   | {kind: 'import'; board: Board}
   | {kind: 'image'; dataUrl: string};

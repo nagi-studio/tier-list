@@ -6,6 +6,7 @@
 .sc-title h1{margin:0;font-size:28px;font-weight:850;letter-spacing:-.3px;line-height:1.25;overflow-wrap:anywhere}
 .sc-credit{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--muted)}
 .sc-credit .avatar{border-radius:50%}
+.sc-sharer{color:var(--text)}
 :root[data-theme=light] .sc-qr .qr{box-shadow:0 0 0 1px var(--line)}
 .sc-qr{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
 .sc-qr .qr{border-radius:8px}

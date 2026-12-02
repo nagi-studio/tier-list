@@ -1,14 +1,14 @@
 // Bilibili Toy SDK is loaded asynchronously; browsers outside Bilibili may never expose it.
 import {z} from 'zod';
 
-type Ability = 'checkInputSafety' | 'share' | 'getQrCode' | 'getAuthorRelation' | 'saveImageToAlbum' | 'sharePicture';
+type Ability = 'checkInputSafety' | 'share' | 'getAuthorRelation' | 'getUserProfile' | 'saveImageToAlbum' | 'sharePicture';
 export interface ToySdk {
   isSupport(ability: Ability): Promise<unknown>;
   checkInputSafety(input: {text: string; scene: string}): Promise<unknown>;
   share(input: {path: string}): Promise<unknown>;
-  getQrCode(input: {path: string; size: number}): Promise<unknown>;
   navigate(input: {type: 'space' | 'video'; id: string}): Promise<unknown>;
   getAuthorRelation(): Promise<unknown>;
+  getUserProfile(): Promise<unknown>;
   saveImageToAlbum(input: {base64Data: string}): Promise<unknown>;
   sharePicture(input: {base64Data: string}): Promise<unknown>;
 }
@@ -44,7 +44,6 @@ export async function followsToyAuthor(): Promise<boolean | null> {
 }
 const supportResponseSchema = z.boolean();
 const safetySchema = z.object({passed: z.boolean(), status: z.string()});
-const qrSchema = z.object({base64: z.string()});
 
 export async function supports(ability: Ability): Promise<boolean> {
   try {
@@ -81,26 +80,21 @@ export async function shareInApp(path: string) {
 /** The SDK rejects base64Data longer than this (characters). */
 export const SDK_IMAGE_LIMIT = 5 * 1024 * 1024;
 /**
- * Hand an exported image to the Bilibili app: saved to the photo album, or, where the album is out of reach
+ * Hand an exported image to the Bilibili app: saved to the photo album (skipped when `share`), or, where the album is out of reach
  * (preview pages refuse writes, older apps, permission denied), the app's picture-share panel, which can save it
  * too. null outside the app or when neither works, so the caller falls back to the browser.
  */
-export async function saveImageInApp(dataUrl: string): Promise<'album' | 'shared' | null> {
+export async function saveImageInApp(dataUrl: string, {share = false} = {}): Promise<'album' | 'shared' | null> {
   const toy = await sdkReady();
   if (!toy) return null;
   const base64Data = dataUrl.slice(dataUrl.indexOf(',') + 1);
-  if (base64Data.length <= SDK_IMAGE_LIMIT && await supports('saveImageToAlbum')) {
+  if (!share && base64Data.length <= SDK_IMAGE_LIMIT && await supports('saveImageToAlbum')) {
     try { await toy.saveImageToAlbum({base64Data}); return 'album'; }
     catch (e) { console.warn({event: 'save_image_to_album_failed', error: e}); }
   }
   if (!await supports('sharePicture')) return null;
   try { await toy.sharePicture({base64Data}); return 'shared'; }
   catch (e) { console.warn({event: 'share_picture_failed', error: e}); return null; }
-}
-export async function qrCode(path: string) {
-  const toy = sdk();
-  if (!toy) throw Error('Toy SDK unavailable');
-  return qrSchema.parse(await toy.getQrCode({path, size: 360}));
 }
 export function openSpace(uid: string) {
   const toy = sdk();
@@ -115,4 +109,29 @@ export function openVideo(bvid: string) {
   if (!toy?.navigate) return false;
   toy.navigate({type: 'video', id: bvid}).catch(() => window.open(`https://www.bilibili.com/video/${bvid}`, '_blank', 'noopener'));
   return true;
+}
+
+// The SDK has spelled these fields both ways; the host maps avatar/nickname to face/uname.
+const profileSchema = z.union([
+  z.object({face: z.string().min(1), uname: z.string().min(1)}),
+  z.object({avatar: z.string().min(1), nickname: z.string().min(1)}).transform(p => ({face: p.avatar, uname: p.nickname})),
+]);
+export type Profile = {face: string; uname: string};
+let profile: Promise<Profile | null> | null = null;
+/**
+ * The visitor's own Bilibili avatar and nickname, for signing an exported image. Bilibili asks the visitor
+ * for consent the first time. null when declined, unavailable (outside Bilibili, external mobile browser) or
+ * malformed; a failure is retried on the next call, a success is kept for the session.
+ */
+export function myProfile(): Promise<Profile | null> {
+  profile ??= (async () => {
+    const toy = await sdkReady();
+    if (!toy || !await supports('getUserProfile')) return null;
+    try {
+      const raw = await toy.getUserProfile();
+      const parsed = profileSchema.safeParse(raw && typeof raw === 'object' && 'data' in raw ? raw.data : raw);
+      return parsed.success ? parsed.data : null;
+    } catch (e) { console.warn({event: 'get_user_profile_failed', error: e}); return null; }
+  })().then(p => { if (!p) profile = null; return p; });
+  return profile;
 }

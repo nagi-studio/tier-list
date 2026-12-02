@@ -32,10 +32,29 @@ export type ImageExport =
   | {via: 'album' | 'shared' | 'system-share' | 'downloaded' | 'cancelled'}
   | {via: 'preview'; dataUrl: string};
 
-export async function exportImage(node: HTMLElement, title: string): Promise<ImageExport> {
+/**
+ * A remote picture as a data URL, so the export never refetches it: html-to-image gives up on the whole image
+ * when one picture fails to load. null when it can't be fetched (offline, refused, not an image).
+ */
+export async function inlineImage(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, {referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000)});
+    const blob = await res.blob();
+    if (!res.ok || !blob.type.startsWith('image/')) return null;
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error ?? Error('read failed'));
+      reader.readAsDataURL(blob);
+    });
+  } catch { return null; }
+}
+
+/** `share`: the person asked to share rather than save, so prefer a share panel over the album. */
+export async function exportImage(node: HTMLElement, title: string, {share = false} = {}): Promise<ImageExport> {
   const {dataUrl, ext} = await renderImage(node);
   const name = `${title || 'tier-list'}.${ext}`;
-  const inApp = await saveImageInApp(dataUrl);
+  const inApp = await saveImageInApp(dataUrl, {share});
   if (inApp) return {via: inApp};
   if (!matchMedia('(pointer: coarse)').matches) { download(dataUrl, name); return {via: 'downloaded'}; }
   const blob = await (await fetch(dataUrl)).blob();
