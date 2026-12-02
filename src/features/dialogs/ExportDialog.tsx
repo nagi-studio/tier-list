@@ -5,7 +5,7 @@ import {useEffect, useState} from 'react';
 import {Download, QrCode, Share2, UserRound} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import Modal from '@/components/Modal';
-import {sdkReady, supports} from '@/lib/toySdk';
+import {supports} from '@/lib/toySdk';
 import {dispatch} from '@/store/editor';
 
 function Option({icon: Icon, label, hint, checked, onChange}: {icon: LucideIcon; label: string; hint: string; checked: boolean; onChange: () => void}) {
@@ -22,7 +22,7 @@ export default function ExportDialog({board, share, onExport, onClose}: DialogPr
   const [canSign, setCanSign] = useState(false);
   useEffect(() => {
     let live = true;
-    void sdkReady().then(() => supports('getUserProfile')).then(ok => { if (live) setCanSign(ok); });
+    void supports('getUserProfile').then(ok => { if (live) setCanSign(ok); });
     return () => { live = false; };
   }, []);
   return <Modal title={share ? '分享图片' : '导出图片'} onClose={onClose}>

@@ -2,7 +2,7 @@
 // The SDK's quota is shared by all visitors of the Toy, so text is screened when an edit is committed — never
 // per keystroke — and a verdict is reused for as long as the text stays the same.
 import {useSyncExternalStore} from 'react';
-import {screenText} from './toySdk.ts';
+import {screenText, supports} from './toySdk.ts';
 import type {Screening} from './toySdk.ts';
 
 const verdicts = new Map<string, Screening | 'pending'>();
@@ -26,12 +26,13 @@ export function screen(text: string): Promise<Screening> {
   return request;
 }
 
-/** 'unavailable' may change once the visitor logs in or the SDK finishes loading: retry when the page is shown again. */
-export function retryUnavailable() {
+// 'unavailable' may change once the visitor logs in or the SDK finishes loading: retry when the page is shown again.
+globalThis.document?.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
   let changed = false;
   for (const [text, verdict] of verdicts) if (verdict === 'unavailable') { verdicts.delete(text); changed = true; }
   if (changed) emit();
-}
+});
 
 /** Verdict for `text`, screening it on first use. */
 export function useScreening(text: string): Screening | 'pending' {
@@ -44,3 +45,11 @@ export function useScreening(text: string): Screening | 'pending' {
 }
 
 export const REJECTED_MESSAGE = '有不能公开的内容，换个说法吧';
+
+/** Share links: blocked when rejected or when the check exists but can't run; allowed where there's no SDK. */
+export async function checkShare(text: string): Promise<{ok: true} | {ok: false; message: string}> {
+  if (!await supports('checkInputSafety')) return {ok: true};
+  const verdict = await screenText(text, 'share');
+  if (verdict === 'passed') return {ok: true};
+  return {ok: false, message: verdict === 'rejected' ? '标题或选手名里有不能公开的内容，改一下再分享' : '暂时没法检查内容，登录 B 站后再试'};
+}

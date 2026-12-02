@@ -130,6 +130,15 @@ test('sharing is blocked when the platform content check rejects the text',async
  await page.getByRole('button',{name:'分享',exact:true}).click();await page.getByRole('button',{name:'生成分享链接'}).click();
  await expect(page.getByRole('textbox',{name:'分享链接'})).toBeVisible();
 });
+test('sharing right after load still waits for the SDK and runs the content check',async({page})=>{
+ await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tier-studio-v1')??'{}');s.title='违规标题';localStorage.setItem('tier-studio-v1',JSON.stringify(s));});
+ const body=`window.toy={isSupport:async a=>a==='checkInputSafety',checkInputSafety:async({text})=>text.includes('违规')?{passed:false,status:'rejected'}:{passed:true,status:'ok'}};`;
+ await page.context().unroute('**/toy-sdk.js');
+ await page.context().route('**/toy-sdk.js',async r=>{await new Promise(f=>setTimeout(f,2000));await r.fulfill({contentType:'text/javascript',body});});
+ await page.reload({waitUntil:'domcontentloaded'}); // the async SDK script is still in flight
+ await page.getByRole('button',{name:'分享',exact:true}).click();await page.getByRole('button',{name:'生成分享链接'}).click();
+ await expect(page.getByText('不能公开的内容')).toBeVisible();await expect(page.getByRole('textbox',{name:'分享链接'})).toHaveCount(0);
+});
 test('template credit, follow link, export QR code and ?tpl= deep link',async({page})=>{
  await fakeSdk(page);
  const decodeQr=async(file:string)=>{const {data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});return jsQR(new Uint8ClampedArray(data),info.width,info.height)?.data;};
