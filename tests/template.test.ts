@@ -7,7 +7,8 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {templateIdSchema} from '../src/lib/ids';
 import sharp from 'sharp';
-import {normalizeTemplate, templateSchema, templateToBoard, boardToTemplate, encodeShare, decodeShare} from '../src/lib/template.ts';
+import {normalizeTemplate, templateSchema, templateToBoard, boardToTemplate} from '../src/lib/template.ts';
+import {encodeShare, decodeShare} from '../src/lib/shareCode.ts';
 import {boardSchema, initialState} from '../src/lib/board.ts';
 import {buildTemplates} from '../scripts/build-templates.ts';
 
@@ -44,11 +45,12 @@ test('template → board → template keeps tiers, placements and drops uploaded
   assert.equal(boardToTemplate(board, {withPlacement: false}).template.items.some(i => 'tier' in i), false);
 });
 
+// Codes group items by tier (the order a board holds them), so this list is already grouped.
 test('share codes round-trip and reject garbage', async () => {
-  const {template: parsed} = normalizeTemplate({...sample, items: Array.from({length: 40}, (_, i) => ({name: `选手 ${i}`, emoji: '🔥', tier: i % 5}))});
+  const {template: parsed} = normalizeTemplate({...sample, items: Array.from({length: 40}, (_, i) => ({name: `选手 ${i}`, emoji: '🔥', tier: Math.floor(i / 8)}))});
   const template = must(parsed);
   const code = await encodeShare(template);
-  assert.match(code, /^z[A-Za-z0-9_-]+$/);
+  assert.match(code, /^[bc][A-Za-z0-9_-]+$/);
   assert.ok(code.length < 600, `code length ${code.length}`);
   const {template: back} = await decodeShare(code);
   assert.deepEqual(back.items, template.items);

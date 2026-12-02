@@ -16,7 +16,7 @@ function roundRobin(board: TemplateBoard, tiers = board.rows.length): Board {
   const rows = mapNonEmpty(board.rows, (row, r) => ({...row, items: board.pool.filter((_, i) => i % tiers === r)}));
   return {...initialState(), ...board, rows, pool: []};
 }
-const toTemplate = (board: Board) => ({template: boardToTemplate(board).template, credit: board.credit});
+const toTemplate = (board: Board): {template: Template; credit?: Credit} => ({template: boardToTemplate(board).template, credit: board.credit});
 
 export const aiBoard = () => toTemplate(roundRobin(aiTemplate(initialState()), 5));
 export function communityBoard(id: string) {
@@ -26,6 +26,6 @@ export function communityBoard(id: string) {
 export const SNACKS = ['薯片', '辣条', '巧克力', '果冻', '饼干', '瓜子', '牛肉干', '海苔', 'QQ糖', '棒棒糖', '蛋黄派', '锅巴', '豆干', '鸭脖', '雪饼'];
 export const snackBoard = () => toTemplate(roundRobin({title: '零食排位', rows: makeRows('cn'), pool: SNACKS.map(name => ({id: newItemId(), name}))}));
 
-export const exampleBoards = (): Record<string, {template: Template; credit?: Credit}> => ({
+export const exampleBoards = () => ({
   ai: aiBoard(), drinks: communityBoard('drinks'), 'programming-languages': communityBoard('programming-languages'), snacks: snackBoard(),
 });

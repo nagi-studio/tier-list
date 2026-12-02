@@ -13,6 +13,8 @@ import {createHash} from 'node:crypto';
 import {join, relative, resolve} from 'node:path';
 import sharp from 'sharp';
 import {normalizeTemplate} from '../src/lib/template.ts';
+import type {Template} from '../src/lib/template.ts';
+import type {TemplateId} from '../src/lib/ids';
 import {templateIdSchema} from '../src/lib/ids';
 import {AI_TEMPLATE_ID, TOY_AUTHOR} from '../src/lib/constants.ts';
 import {avatarPath} from '../src/lib/avatar.ts';
@@ -44,6 +46,7 @@ export async function lookupBilibili(uid: string): Promise<Account | null> {
 export async function buildTemplates({root = process.cwd(), check = false, lookup = lookupBilibili} = {}) {
   const srcDir = join(root, 'templates'), outDir = join(root, 'public/community');
   const knownIcons = new Set(brandKeys), errors: string[] = [], warnings: string[] = [], index: CommunityEntry[] = [];
+  const templates: {id: TemplateId; template: Template}[] = [];
   const ids = (await readdir(srcDir, {withFileTypes: true})).filter(d => d.isDirectory()).map(d => d.name).sort();
   // Overwrite in place and prune stale files afterwards: wiping the folder makes a running Vite dev server
   // forget the public files until it restarts.
@@ -99,6 +102,7 @@ export async function buildTemplates({root = process.cwd(), check = false, looku
     if (template.items.some(item => item.asset) && !await stat(join(srcDir, id, 'NOTICE.md')).then(() => true, () => false)) {
       fail('用了图片就要在模板目录里放一个 NOTICE.md，写明图片来源（参考 templates/programming-languages/NOTICE.md）');
     }
+    templates.push({id, template});
     if (!check) { await writeFile(join(outDir, `${id}.json`), JSON.stringify(template)); written.add(`${id}.json`); }
     // The account behind the UID decides the displayed name; `author` is only a fallback when the lookup fails.
     const found = !check && template.bilibili ? await account(template.bilibili) : null;
@@ -120,7 +124,7 @@ export async function buildTemplates({root = process.cwd(), check = false, looku
       if (file.isFile() && !written.has(rel)) await rm(join(outDir, rel));
     }
   }
-  return {index, errors, warnings};
+  return {index, errors, warnings, templates};
 }
 
 if (import.meta.main) {

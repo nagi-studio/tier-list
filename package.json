@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/build-templates.ts && vite --host 127.0.0.1",
-    "build": "bun scripts/build-templates.ts && vite build",
+    "build": "bun scripts/build-templates.ts && bun scripts/share-registry.ts && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "bun test .test",
     "test:e2e": "playwright test",
-    "templates": "bun scripts/build-templates.ts",
-    "check": "bun run typecheck && bun scripts/gen-schema.ts --check && bun scripts/build-templates.ts --check && bun test .test",
+    "templates": "bun scripts/build-templates.ts && bun scripts/share-registry.ts",
+    "check": "bun run typecheck && bun scripts/gen-schema.ts --check && bun scripts/build-templates.ts --check && bun scripts/share-registry.ts --check && bun test .test",
     "typecheck": "tsc --noEmit",
     "schema": "bun scripts/gen-schema.ts",
     "images": "bun scripts/compress-images.ts"

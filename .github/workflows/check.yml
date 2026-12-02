@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the share registry check compares against the previous commit
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: Generate templates for imports
@@ -18,6 +20,8 @@ jobs:
         run: bun scripts/gen-schema.ts --check
       - name: Validate templates
         run: bun scripts/build-templates.ts --check
+      - name: Share registry is append-only
+        run: bun scripts/share-registry.ts --check
       - name: Unit tests
         run: bun test .test
       - name: Build

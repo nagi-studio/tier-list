@@ -6,7 +6,8 @@ import {aiCredit, aiTemplate, AI_TITLE} from './builtins.ts';
 import {flagships} from './catalog.ts';
 import {AI_TEMPLATE_ID} from './constants.ts';
 import type {Template} from './template.ts';
-import {boardToTemplate, encodeShare, decodeShare} from './template.ts';
+import {boardToTemplate} from './template.ts';
+import {encodeShare, decodeShare} from './shareCode.ts';
 import {community, creditFor, loadCommunity} from './community.ts';
 import {TOY_URL} from './constants.ts';
 

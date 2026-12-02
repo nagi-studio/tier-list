@@ -112,7 +112,7 @@ test('community template with logos, then share link round-trip',async({page,bro
  await expect.poll(()=>page.locator('.pool .tile img').first().evaluate(img=>img instanceof HTMLImageElement && img.complete&&img.naturalWidth)).toBe(128);
  await page.getByRole('button',{name:'编辑 Rust',exact:true}).click();await page.getByRole('radiogroup',{name:'放到哪里'}).getByRole('radio',{name:'S+',exact:true}).click();await page.getByRole('button',{name:'保存',exact:true}).click();
  await page.getByRole('button',{name:'分享',exact:true}).click();await page.getByRole('button',{name:'生成分享链接'}).click();
- const url=await page.getByRole('textbox',{name:'分享链接'}).inputValue();expect(url).toMatch(/index\.html\?t=z/);
+ const url=await page.getByRole('textbox',{name:'分享链接'}).inputValue();expect(url).toMatch(/index\.html\?t=[bc]/);
  const other=await page.context().newPage();await other.goto(url);await other.getByRole('button',{name:'打开',exact:true}).click();
  await expect.poll(async()=>must(must((await state(other)).rows[0]).items[0])?.name).toBe('Rust');
  expect(new URL(other.url()).searchParams.has('t')).toBe(false);
