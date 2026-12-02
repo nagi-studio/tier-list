@@ -6,7 +6,8 @@ import {Tabs} from 'radix-ui';
 import {Button} from '@/components/ui/button';
 import Modal from '@/components/Modal';
 import {createShareLink, shareText} from '@/lib/share';
-import {checkText, supports, shareInApp} from '@/lib/toySdk';
+import {checkShare} from '@/lib/screening';
+import {supports, shareInApp} from '@/lib/toySdk';
 import {copyText} from '@/lib/utils';
 import {toast} from '@/lib/toast';
 import {getEditorState} from '@/store/editor';
@@ -28,7 +29,7 @@ export default function ShareDialog({onClose, onShareImage}: DialogProps & {onSh
     setState({status: 'working'}); setCopied(false);
     try {
       const link = await createShareLink(getEditorState().board, {withPlacement: nextMode === 'ranking'});
-      const check = await checkText(shareText(link.template), 'share');
+      const check = await checkShare(shareText(link.template));
       if (!check.ok) { setState({status: 'error', message: check.message}); return; }
       setState({status: 'ready', link, canShare: await supports('share')});
     } catch (e) { console.error({event: 'create_share_link_failed', error: e}); setState({status: 'error', message: '生成链接失败，请重试'}); }
