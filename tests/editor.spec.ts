@@ -118,6 +118,13 @@ test('community template with logos, then share link round-trip',async({page,bro
  expect(new URL(other.url()).searchParams.has('t')).toBe(false);
  await expect(other.locator('.tier-board .tile img').first()).toBeVisible();await other.close();
 });
+test('links from before the binary format still open; one from a newer version asks for a refresh',async({page})=>{
+ const legacy=JSON.parse(readFileSync(new URL('./fixtures/share-legacy.json',import.meta.url),'utf8')) as {name:string;code:string}[];
+ await page.goto(`/index.html?t=${must(legacy.find(f=>f.name==='snacks')).code}`);await page.getByRole('button',{name:'打开',exact:true}).click();
+ await expect.poll(async()=>must(must((await state(page)).rows[0]).items[0])?.name).toBe('薯片');
+ // Claims to rely on 2^20 registry entries, more than this build has
+ await page.goto('/index.html?t=bBBBBCAAA');await expect(page.getByText('这个分享链接来自新版本，刷新页面后再打开')).toBeVisible();
+});
 test('sharing is blocked when the platform content check rejects the text',async({page})=>{
  // Bad text that didn't come through the editor's inputs (an imported or older saved board)
  await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tier-studio-v1')??'{}');s.title='违规标题';localStorage.setItem('tier-studio-v1',JSON.stringify(s));});

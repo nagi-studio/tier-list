@@ -7,16 +7,17 @@ import {flagships} from './catalog.ts';
 import {AI_TEMPLATE_ID} from './constants.ts';
 import type {Template} from './template.ts';
 import {boardToTemplate} from './template.ts';
-import {encodeShare, decodeShare} from './shareCode.ts';
 import {community, creditFor, loadCommunity} from './community.ts';
 import {TOY_URL} from './constants.ts';
 
 const SHARE_PARAM = 't', TEMPLATE_PARAM = 'tpl';
+// The codec and its tables load only when a link is made or opened.
+const shareCode = () => import('./shareCode.ts').catch(() => { throw Error('加载失败，请检查网络后重试'); });
 
 /** Build a share link for the board. `path` is relative to the Toy root (what toy.share / getQrCode want). */
 export async function createShareLink(board: Board, {withPlacement}: {withPlacement: boolean}) {
   const {template, droppedImages} = boardToTemplate(board, {withPlacement});
-  const code = await encodeShare(template, board.credit);
+  const code = await (await shareCode()).encodeShare(template, board.credit);
   const path = `index.html?${SHARE_PARAM}=${code}`;
   const url = new URL(path, new URL('.', location.href)).href;
   return {template, path, url, droppedImages};
@@ -50,7 +51,7 @@ export function readIncomingShare() {
   url.searchParams.delete(TEMPLATE_PARAM);
   history.replaceState(null, '', url);
   if (code != null) {
-    decodeShare(code).then(({template, credit}) => settle(fromTemplate('share', template, credit)), fail);
+    shareCode().then(({decodeShare}) => decodeShare(code)).then(({template, credit}) => settle(fromTemplate('share', template, credit)), fail);
     return;
   }
   if (tpl === AI_TEMPLATE_ID) {
