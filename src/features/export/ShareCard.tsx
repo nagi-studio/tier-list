@@ -14,11 +14,13 @@ export type Sharer = {uname: string; face: string | null};
  * ends right after the last tier — no footer. It opens the same community template (or the Toy) — see toyLink.
  */
 /**
- * `signed`: show the template author (only for content that passed the content check — see App.handleExport).
+ * `signed`: show the template author and, unless turned off, the QR code (only for content that passed the
+ * content check — see lib/credit).
  * `sharer`: the person exporting, when they chose to sign it with their own Bilibili nickname and avatar
  * (`face` is a data URL, or null when it couldn't be fetched).
  */
-export default function ShareCard({ref, board, signed, showQr, sharer}: {ref?: Ref<HTMLDivElement>; board: Board; signed: boolean; showQr: boolean; sharer?: Sharer | null}) {
+export default function ShareCard({ref, board, signed, sharer}: {ref?: Ref<HTMLDivElement>; board: Board; signed: boolean; sharer?: Sharer | null}) {
+  const showQr = signed && board.exportQr !== false;
   return <div ref={ref} className="share-card">
     <div className="sc-head">
       <div className="sc-title">

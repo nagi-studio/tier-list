@@ -1,11 +1,12 @@
 import {DropdownMenu} from 'radix-ui';
 import {Check, ChevronDown} from 'lucide-react';
-import {colorAt, TIER_PRESETS} from '@/lib/board';
+import {colorAt, presetOf, TIER_PRESETS} from '@/lib/board';
 import {PRESET_OPTIONS} from '@/lib/constants';
-import {dispatch} from '@/store/editor';
+import {dispatch, useEditor} from '@/store/editor';
 
 /** Tier preset picker: a button showing the current preset, a menu with a colour preview of each. */
-export default function PresetMenu({preset}: {preset: string}) {
+export default function PresetMenu() {
+  const preset = presetOf(useEditor().board);
   const current = PRESET_OPTIONS.find(option => option.key === preset);
   return <DropdownMenu.Root modal={false}>
     <DropdownMenu.Trigger asChild>

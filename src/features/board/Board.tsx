@@ -14,9 +14,9 @@ import Trash from './Trash';
 import {TileFace} from './Tile';
 import CreditBar from './CreditBar';
 import TitleInput from './TitleInput';
-import {useScreening} from '@/lib/screening';
-import {allItems, boardText, MAX_ROWS} from '@/lib/board';
-import {deleteRow, endItemDrag} from '@/lib/actions';
+import {useCreditShown} from '@/lib/credit';
+import {allItems, MAX_ROWS} from '@/lib/board';
+import {deleteRow} from '@/lib/actions';
 import {dispatch, getEditorState} from '@/store/editor';
 
 // The boundary parses each registered droppable once per collision pass. The collision policy
@@ -77,11 +77,9 @@ function collisionPolicy(parse: ReturnType<typeof createDragParser>, holdingTras
 export default function Board({board, dragId, touch, onEditItem, onEditRow, onNewItem}: {board: BoardState; dragId?: ItemId; touch: boolean; onEditItem: (item: Item) => void; onEditRow: (row: Row) => void; onNewItem: (target: ContainerId) => void}) {
   const [source, setSource] = useState<DragSource | null>(null);
   const [overTrash, setOverTrash] = useState(false);
-  // "模板来自 @作者" only beside content that passed the check and holds no uploaded pictures (the check can't
-  // see images), and not while the title is mid-edit — the same rule exports follow, since screenshots exist.
+  // "模板来自 @作者" follows the export rule (lib/credit), since screenshots exist; hidden while the title is mid-edit.
   const [editingTitle, setEditingTitle] = useState(false);
-  const verdict = useScreening(boardText(board));
-  const showCredit = verdict === 'passed' && !editingTitle && !allItems(board).some(item => item.image);
+  const showCredit = useCreditShown(board) && !editingTitle;
   const parse = createDragParser(board);
   const settle = useRef<Settle>({settling: false, lastOver: null}).current;
   const collision = collisionFor(parse, settle);
@@ -129,7 +127,7 @@ export default function Board({board, dragId, touch, onEditItem, onEditRow, onNe
     }}
     onDragEnd={({over}) => {
       const target = over ? parse(over.id) : null;
-      if (source?.kind === 'item') endItemDrag({target: itemTarget(target)});
+      if (source?.kind === 'item') dispatch({type: 'dragEnd', target: itemTarget(target)});
       else if (source?.kind === 'row') {
         if (target?.kind === 'trash') deleteRow(source.id);
         else if (target?.kind === 'row') dispatch({type: 'moveRowTo', id: source.id, overId: target.id});

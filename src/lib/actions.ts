@@ -1,6 +1,8 @@
 // Higher-level user actions that combine a dispatch with feedback.
 import {allItems} from './board.ts';
-import type {ItemId, RowId, DropTarget} from './ids';
+import type {Item} from './board.ts';
+import type {ItemId, RowId} from './ids';
+import {highlightItems} from './highlight.ts';
 import {toast} from './toast.ts';
 import {dispatch, getEditorState} from '../store/editor.ts';
 
@@ -19,7 +21,9 @@ export function deleteRow(id: RowId) {
   toast(`已删除等级「${row.label}」${row.items.length ? '，选手回到了待定区' : ''}`, {action: undo});
 }
 
-/** Finish an item drag; a drop on the trash deletes it (silently, like deleteItem). */
-export function endItemDrag({target}: {target: DropTarget | null}) {
-  dispatch({type: 'dragEnd', target});
+/** Add library items to the pool and flash them; `scroll` brings the first into view (phones, where the library covered it). */
+export function addToPool(items: Item[], message: string, {scroll}: {scroll: boolean}) {
+  dispatch({type: 'addItems', items});
+  toast(message);
+  highlightItems(items.map(item => item.id), {scroll});
 }

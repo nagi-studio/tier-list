@@ -5,12 +5,21 @@ import Logo from '@/components/Logo';
 import type {CommunityEntry} from '@/lib/community';
 import {useCommunityTemplate} from '@/lib/communityCache';
 import type {TemplateItem} from '@/lib/template';
+import {addToPool} from '@/lib/actions';
+import {allItems} from '@/lib/board';
+import {newItemId} from '@/lib/ids';
+import {useEditor} from '@/store/editor';
 import {cx} from '@/lib/utils';
 
 /** The library for a community template: its own contestants, so removed ones can be added back. */
-export default function TemplateLibrary({entry, onBoard, onAdd, onCreate, onClose}: {
-  entry: CommunityEntry; onBoard: ReadonlySet<string>; onAdd: (items: TemplateItem[]) => void; onCreate: (name: string) => void; onClose: (() => void) | null;
-}) {
+export default function TemplateLibrary({entry, onCreate, onClose}: {entry: CommunityEntry; onCreate: (name: string) => void; onClose: (() => void) | null}) {
+  const {board} = useEditor();
+  const onBoard = new Set(allItems(board).map(i => i.name));
+  const onAdd = (picked: TemplateItem[]) => {
+    const created = picked.map(({tier: _tier, ...item}) => ({...item, id: newItemId()}));
+    addToPool(created, picked.length === 1 ? `已加入待定区：${picked[0]?.name}` : `已加回 ${picked.length} 个选手`, {scroll: onClose != null});
+    onClose?.();
+  };
   const state = useCommunityTemplate(entry.id);
   const [query, setQuery] = useState('');
   const items = state.status === 'ready' ? state.template.items : [];
