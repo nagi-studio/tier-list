@@ -112,11 +112,18 @@ test('community template with logos, then share link round-trip',async({page,bro
  await expect.poll(()=>page.locator('.pool .tile img').first().evaluate(img=>img instanceof HTMLImageElement && img.complete&&img.naturalWidth)).toBe(128);
  await page.getByRole('button',{name:'编辑 Rust',exact:true}).click();await page.getByRole('radiogroup',{name:'放到哪里'}).getByRole('radio',{name:'S+',exact:true}).click();await page.getByRole('button',{name:'保存',exact:true}).click();
  await page.getByRole('button',{name:'分享',exact:true}).click();await page.getByRole('button',{name:'生成分享链接'}).click();
- const url=await page.getByRole('textbox',{name:'分享链接'}).inputValue();expect(url).toMatch(/index\.html\?t=z/);
+ const url=await page.getByRole('textbox',{name:'分享链接'}).inputValue();expect(url).toMatch(/index\.html\?t=[bc]/);
  const other=await page.context().newPage();await other.goto(url);await other.getByRole('button',{name:'打开',exact:true}).click();
  await expect.poll(async()=>must(must((await state(other)).rows[0]).items[0])?.name).toBe('Rust');
  expect(new URL(other.url()).searchParams.has('t')).toBe(false);
  await expect(other.locator('.tier-board .tile img').first()).toBeVisible();await other.close();
+});
+test('links from before the binary format still open; one from a newer version asks for a refresh',async({page})=>{
+ const legacy=JSON.parse(readFileSync(new URL('./fixtures/share-legacy.json',import.meta.url),'utf8')) as {name:string;code:string}[];
+ await page.goto(`/index.html?t=${must(legacy.find(f=>f.name==='snacks')).code}`);await page.getByRole('button',{name:'打开',exact:true}).click();
+ await expect.poll(async()=>must(must((await state(page)).rows[0]).items[0])?.name).toBe('薯片');
+ // Claims to rely on 2^20 registry entries, more than this build has
+ await page.goto('/index.html?t=bBBBBCAAA');await expect(page.getByText('这个分享链接来自新版本，刷新页面后再打开')).toBeVisible();
 });
 test('sharing is blocked when the platform content check rejects the text',async({page})=>{
  // Bad text that didn't come through the editor's inputs (an imported or older saved board)

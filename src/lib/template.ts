@@ -1,6 +1,6 @@
-// Shared template boundary for authoring JSON, community fetches and share links.
+// Shared template boundary for authoring JSON, community fetches and share links (codes: shareCode.ts).
 import {z} from 'zod';
-import {colorAt, TIER_PRESETS, presetSchema, creditSchema} from './board.ts';
+import {colorAt, TIER_PRESETS, presetSchema} from './board.ts';
 import {newItemId, newRowId} from './ids';
 import {mapNonEmpty} from './nonEmpty';
 import type {Board, Credit, Item, Row, TemplateBoard} from './board.ts';
@@ -38,7 +38,7 @@ const templateItemSchema = z.object({
   ...(asset != null && {asset}), ...(logo != null && {logo}), ...(tier != null && {tier}),
 }));
 
-type TemplateOptions = {allowImages?: boolean; knownIcons?: ReadonlySet<string>};
+export type TemplateOptions = {allowImages?: boolean; knownIcons?: ReadonlySet<string>};
 
 /** Input and normalization live in one schema; io: input also generates the contributor JSON Schema. */
 export function createTemplateSchema({allowImages = false, knownIcons}: TemplateOptions = {}) {
@@ -145,55 +145,4 @@ export function boardToTemplate(board: Board, {withPlacement = true} = {}): {tem
   };
   const items = [...board.rows.flatMap((r, i) => r.items.map(it => toItem(it, i))), ...board.pool.map(it => toItem(it))];
   return {template: {title: board.title.trim() || '我的 Tier List', tiers: mapNonEmpty(board.rows, r => ({label: r.label, color: r.color})), items}, droppedImages};
-}
-
-// Compact JSON → deflate → base64url, with z (deflate-raw) or j (plain UTF-8) marker.
-const compact = (tpl: Template, credit?: Credit) => ({
-  ...(credit && {c: [credit.template, credit.author ?? '', credit.bilibili ?? '']}),
-  t: tpl.title, r: tpl.tiers.map(t => [t.label, t.color.slice(1)]),
-  // The 6th slot (logo) was added later; links made before it have 5.
-  i: tpl.items.map(it => [it.name, it.emoji || '', it.icon || '', it.asset || '', it.tier ?? -1, ...(it.logo ? [it.logo] : [])]),
-});
-const compactSchema = z.object({
-  c: z.tuple([z.string(), z.string(), z.string()]).optional(),
-  t: z.string(), r: z.array(z.tuple([z.string(), z.string()])),
-  i: z.array(z.tuple([z.string(), z.string(), z.string(), z.string(), z.number()], z.string())),
-});
-const expand = (c: z.infer<typeof compactSchema>) => ({
-  title: c.t, tiers: c.r.map(([label, color]) => ({label, color: `#${color}`})),
-  items: c.i.map(([name, emoji, icon, asset, tier, logo]) => ({name, ...(emoji && {emoji}), ...(icon && {icon}), ...(asset && {asset}), ...(logo && {logo}), ...(tier >= 0 && {tier})})),
-});
-const toB64url = (bytes: Uint8Array) => btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) {
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-}
-export async function encodeShare(tpl: Template, credit?: Credit) {
-  const bytes = new TextEncoder().encode(JSON.stringify(compact(tpl, credit)));
-  if (typeof CompressionStream === 'function') return `z${toB64url(await pipe(bytes, new CompressionStream('deflate-raw')))}`;
-  return `j${toB64url(bytes)}`;
-}
-/** Decode a share code. A malformed credit is dropped rather than failing the whole link. */
-export async function decodeShare(code: unknown, options?: TemplateOptions): Promise<{template: Template; credit?: Credit}> {
-  const parsedCode = z.string().min(2).max(20000).safeParse(code);
-  if (!parsedCode.success) throw Error('分享链接不完整');
-  let raw: unknown, credit: Credit | undefined;
-  try {
-    const value = parsedCode.data, bytes = fromB64url(value.slice(1));
-    let json: string;
-    if (value[0] === 'z') json = new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw')));
-    else if (value[0] === 'j') json = new TextDecoder().decode(bytes);
-    else throw Error();
-    const compactData: unknown = JSON.parse(json);
-    const parsed = compactSchema.parse(compactData);
-    raw = expand(parsed);
-    if (parsed.c) {
-      const [template, author, bilibili] = parsed.c;
-      const result = creditSchema.safeParse({template, ...(author && {author}), ...(bilibili && {bilibili})});
-      if (result.success) credit = result.data;
-    }
-  } catch { throw Error('分享链接已损坏，没法读取'); }
-  const {template, errors} = normalizeTemplate(raw, options);
-  if (!template) throw Error(`分享的模板有问题：${errors[0]}`);
-  return {template, ...(credit && {credit})};
 }

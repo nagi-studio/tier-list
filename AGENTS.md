@@ -20,6 +20,7 @@ Edit the source, then regenerate:
 | --- | --- | --- |
 | `public/community/**`, `src/data/community.json` | `templates/` | `bun run templates` |
 | `templates/schema.json` | `src/lib/template.ts` | `bun run schema` |
+| `src/data/share-registry.json` (append-only; share links point into it) | models, tier presets, community templates | `bun run templates` or `bun run build` append; commit it with the release that ships it. Contributors leave it alone. Never edit existing lines: `bun run check` fails |
 | `src/data/models.json`, `public/logos/` | Artificial Analysis, plus `src/data/extra-models.json` (hand-kept models AA doesn't list) | `bun scripts/sync-aa.ts` (also runs daily in `.github/workflows/sync-models.yml`; the Toy picks the new list up from jsDelivr without a release) |
 
 ## Changing the app

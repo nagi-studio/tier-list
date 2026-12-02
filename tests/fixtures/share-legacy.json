@@ -1,0 +1,660 @@
+[
+ {
+  "name": "ai",
+  "code": "zdZHLbtNAFIZfZXS2TEx8iaNmF9KkjUpKwBFdRF6M42NnFHvG-NIkRWzZoLJgxwapElIRC94A8TIk4jFQZoySinTn3_93LvOftzCDzhQYb6QyxKQACpvbu-3nH39-fd_cvwcKtmlZzolr2-BTKKEDVtNySXdINl_vt9_uNl8-bD9--v3zFijk0JlOwXsCFKKoHbUj8OkUPCUDyw2U7CoZnrhMyWdAIWih1dayBxTcKHRnu3FTOAUK7Siwowh8nwJXA3oJq0IkAxYkSFqGBRSAAhPlPJcZnynZ3FWfjScN17CIJxPNyAwF43tgVBVIrqQIMSeDKqmpFEt20CSXC-IYbe2tDsuHYpFwEROLeCn7V61tComMZfG0nHOx4CJupGw25wILY4lBBofbdYsyZ__tZ6o09Es9KQSWpGW0jj1VkRc85eTCNkwyzqWmFjw9aDVBMUNRkvO1o-15JdYVE3vCu-o3LMPU7kzGgpdcHvhnmHLBiUMusf4NsZRxgurbeoCcr8NcxvgI9nKJwiEjttL2m2UNKvMUMfMQF-S1Y5hkkLBiTsymWecfImYF4uLIzB7LgyOL2fusTTLB_EjWCvFKzEgdcFFiFlW6l65_Pmq0DFu7N4dl9YleZFXx2IGcB2t28_jIlorppuxGCtLP4_qEQl7rbZXdf3U57O-G1KmMc7zmuNToEsWK676O77_7Cw",
+  "template": {
+   "title": "2026 AI 大模型排位",
+   "tiers": [
+    {
+     "label": "S+",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "S",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "A",
+     "color": "#ffd96a"
+    },
+    {
+     "label": "B",
+     "color": "#b5e27a"
+    },
+    {
+     "label": "C",
+     "color": "#6fd6c3"
+    },
+    {
+     "label": "D",
+     "color": "#7fb3ff"
+    }
+   ],
+   "items": [
+    {
+     "name": "Claude Fable 5.2",
+     "icon": "anthropic",
+     "tier": 0
+    },
+    {
+     "name": "GPT-6.2 Sol",
+     "icon": "openai",
+     "tier": 0
+    },
+    {
+     "name": "Muse Wonder Full",
+     "icon": "meta",
+     "tier": 0
+    },
+    {
+     "name": "Grok 4.7",
+     "icon": "xai",
+     "tier": 0
+    },
+    {
+     "name": "Inkling 2 Small",
+     "logo": "logos/thinking-machines.webp",
+     "tier": 0
+    },
+    {
+     "name": "GPT-6.2 Astra",
+     "icon": "openai",
+     "tier": 1
+    },
+    {
+     "name": "Claude Sonnet 5.5",
+     "icon": "anthropic",
+     "tier": 1
+    },
+    {
+     "name": "Kimi K3.1 Pro",
+     "icon": "kimi",
+     "tier": 1
+    },
+    {
+     "name": "Tencent Hy4",
+     "icon": "hunyuan",
+     "tier": 1
+    },
+    {
+     "name": "SWE-2.1",
+     "icon": "cognition",
+     "tier": 1
+    },
+    {
+     "name": "Gemini 4 Neon",
+     "icon": "google",
+     "tier": 2
+    },
+    {
+     "name": "Gemini 4 Hydrogen",
+     "icon": "google",
+     "tier": 2
+    },
+    {
+     "name": "Qwen4 Max",
+     "icon": "qwen",
+     "tier": 2
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1017",
+     "icon": "deepseek",
+     "tier": 2
+    },
+    {
+     "name": "Gemini 4 Carbon",
+     "icon": "google",
+     "tier": 3
+    },
+    {
+     "name": "GPT-6.1 Terra",
+     "icon": "openai",
+     "tier": 3
+    },
+    {
+     "name": "Step 5",
+     "icon": "stepfun",
+     "tier": 3
+    },
+    {
+     "name": "GLM-5.3",
+     "icon": "zai",
+     "tier": 3
+    },
+    {
+     "name": "Claude Opus 5.5",
+     "icon": "anthropic",
+     "tier": 4
+    },
+    {
+     "name": "Gemini 4 Argon",
+     "icon": "google",
+     "tier": 4
+    },
+    {
+     "name": "Amazon Ergo",
+     "icon": "nova",
+     "tier": 4
+    },
+    {
+     "name": "ERNIE 5.5 Flash Preview",
+     "icon": "wenxin",
+     "tier": 4
+    }
+   ]
+  },
+  "credit": {
+   "template": "ai-models",
+   "author": "卡普迪姆",
+   "bilibili": "312249633"
+  }
+ },
+ {
+  "name": "drinks",
+  "code": "zVdDPS8JgGAfw_-V7fg-52cRdu0f3sUNqAwk6WLcI7FDUdCnWJImIwUQs0kU12rT8X-J9NnfrT4i9Y9TgOX0_PD94jlGHqqHRah7sH4KBLCcazdarR5qcg0EuSVK5qsgydIYjqOALk9wpDe_5os2DCzC0oGoayJ2DwTAqRsWAzjQkjh-HE5HVJKUmMh6G_MPkYSjiRlXZFfH2zhYYapt7UiULos4lzbo8TC9QjIZSl6HrDE2xKf66omWPBkOyHTB839pgELUhes1g3fXB8PNgvRels0quT4WM73IpCZmOopdMLLMgNPbzaZNOLpLocT167kfeWzZwXEDqzXnQz8TNRRZiu8nZIFuVvuFPIu8menXygU_p60SVU4xHn7Rs5zj4h_rJLw",
+  "template": {
+   "title": "今天喝什么",
+   "tiers": [
+    {
+     "label": "夯",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "顶级",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "人上人",
+     "color": "#ffd96a"
+    },
+    {
+     "label": "NPC",
+     "color": "#b5e27a"
+    },
+    {
+     "label": "拉完了",
+     "color": "#6fd6c3"
+    }
+   ],
+   "items": [
+    {
+     "name": "美式咖啡",
+     "emoji": "☕",
+     "tier": 0
+    },
+    {
+     "name": "抹茶",
+     "emoji": "🍵",
+     "tier": 0
+    },
+    {
+     "name": "拿铁",
+     "emoji": "🥛",
+     "tier": 1
+    },
+    {
+     "name": "橙汁",
+     "emoji": "🍊",
+     "tier": 1
+    },
+    {
+     "name": "奶茶",
+     "emoji": "🧋",
+     "tier": 2
+    },
+    {
+     "name": "椰子水",
+     "emoji": "🥥",
+     "tier": 2
+    },
+    {
+     "name": "可乐",
+     "emoji": "🥤",
+     "tier": 3
+    },
+    {
+     "name": "啤酒",
+     "emoji": "🍺",
+     "tier": 3
+    },
+    {
+     "name": "气泡水",
+     "emoji": "🫧",
+     "tier": 4
+    },
+    {
+     "name": "白开水",
+     "emoji": "💧",
+     "tier": 4
+    }
+   ]
+  },
+  "credit": {
+   "template": "drinks",
+   "author": "卡普迪姆",
+   "bilibili": "312249633"
+  }
+ },
+ {
+  "name": "programming-languages",
+  "code": "zldO7ihRREAbgdynDObp96lx7Mi_gogbDjpFDB-dWY-PcmIvLIIKRiayBgWBo5CKoL6D4Mu7uPIZM7zT0gsEROvmTr7qK_7yCAP0RLJbz8dJNp_VsfHviZuONG6cVMLg4-3z56fvu99eLL2-BgeCIstRCQMVgDX24-vnx6vzd7se33fmby_cf_vw6AwZL6I9GMOwBAyJDhqBiIxg20aP2TbzbxFhq18R7wMCrhOY63gcGmqIO-0kjeAAMDHlBBFXFoG4GDLbr5_MZMLj-wnw63czq9fbon8scaSGRPHHvi3TnNPkFsKIZ1etlGyFE6UhQ9CF0jZON3-YjRNpbUwgVsYs8ci_dMCzrxTqfskhe8WQLbw8Ub8-XJ8RolENMhosbwpONyzYKKciiClxb6hpPt4v0nwv5EB33SqMmcaCwWehWNsGdV84ZRYVwXeLYrV6kyST_tlrzggedOOquc7JZ5e8TU-AcSylJlwdE7JHH8_Wkzu-uN6XEwuoQ0XaZZ_U423AafUBlecQbv_Jwnk0obUiUSUZrW0I2T_u0pvybcBdtWZbaWdketlH2_c9GrDIJHaVCqLZzao8MjgfZBiWbLAaZQtE2RVXV678",
+  "template": {
+   "title": "编程语言排位",
+   "tiers": [
+    {
+     "label": "S+",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "S",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "A",
+     "color": "#ffd96a"
+    },
+    {
+     "label": "B",
+     "color": "#b5e27a"
+    },
+    {
+     "label": "C",
+     "color": "#6fd6c3"
+    },
+    {
+     "label": "D",
+     "color": "#7fb3ff"
+    }
+   ],
+   "items": [
+    {
+     "name": "Python",
+     "asset": "community/programming-languages/6342fbf1bb0e.webp",
+     "tier": 0
+    },
+    {
+     "name": "C++",
+     "asset": "community/programming-languages/ccd4af3fdbcc.webp",
+     "tier": 0
+    },
+    {
+     "name": "Ruby",
+     "asset": "community/programming-languages/cff6b87035d2.webp",
+     "tier": 0
+    },
+    {
+     "name": "JavaScript",
+     "asset": "community/programming-languages/c82fb51e80b8.webp",
+     "tier": 1
+    },
+    {
+     "name": "C",
+     "asset": "community/programming-languages/dd75a22e7138.webp",
+     "tier": 1
+    },
+    {
+     "name": "Lua",
+     "asset": "community/programming-languages/043f825c168f.webp",
+     "tier": 1
+    },
+    {
+     "name": "TypeScript",
+     "asset": "community/programming-languages/bcda1b5626f3.webp",
+     "tier": 2
+    },
+    {
+     "name": "C#",
+     "asset": "community/programming-languages/1ab5aa75f03a.webp",
+     "tier": 2
+    },
+    {
+     "name": "Haskell",
+     "asset": "community/programming-languages/c66101c6e126.webp",
+     "tier": 2
+    },
+    {
+     "name": "Rust",
+     "asset": "community/programming-languages/dec112944f69.webp",
+     "tier": 3
+    },
+    {
+     "name": "Kotlin",
+     "asset": "community/programming-languages/b7942086cd28.webp",
+     "tier": 3
+    },
+    {
+     "name": "Zig",
+     "asset": "community/programming-languages/a62bc2581d29.webp",
+     "tier": 3
+    },
+    {
+     "name": "Go",
+     "asset": "community/programming-languages/567f39e4d889.webp",
+     "tier": 4
+    },
+    {
+     "name": "Swift",
+     "asset": "community/programming-languages/1ad89996a846.webp",
+     "tier": 4
+    },
+    {
+     "name": "Java",
+     "asset": "community/programming-languages/857e2afe035f.webp",
+     "tier": 5
+    },
+    {
+     "name": "PHP",
+     "asset": "community/programming-languages/fe8e82c4ec0a.webp",
+     "tier": 5
+    }
+   ]
+  },
+  "credit": {
+   "template": "programming-languages",
+   "author": "卡普迪姆",
+   "bilibili": "312249633"
+  }
+ },
+ {
+  "name": "snacks",
+  "code": "zZc5BT8IwFAfw7_LOPeDALXL1buS87ODEJl6NN-OFwMyYGjMJlyKETEJigkQEhgX5NG3XfgtDiclWkp5-__f-r3dwC1VQZKmSgXiO2e8TILiBqusCf58CAowd7GDwkAtquMzoWJtv2b42RilbtRmlmusn9oXms_NTQOAfX1nOHkQU8s9HRgNAYOO6fVkGz0NwrS_J7jQLHwDB_yvtVrLXHp-8mCpJpNZNMd8eBNtEvA1zeqRLQiIbIf-ZmYHqtHg6N5WnY96KeJvkAkv_f5HKqGOq_AqK1fvZfo8H65yWd1qrZd9dE9VqIpuHOtoUayu6NolFEhdLdKDIhxptCurd_wE",
+  "template": {
+   "title": "零食排位",
+   "tiers": [
+    {
+     "label": "夯",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "顶级",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "人上人",
+     "color": "#ffd96a"
+    },
+    {
+     "label": "NPC",
+     "color": "#b5e27a"
+    },
+    {
+     "label": "拉完了",
+     "color": "#6fd6c3"
+    }
+   ],
+   "items": [
+    {
+     "name": "薯片",
+     "tier": 0
+    },
+    {
+     "name": "瓜子",
+     "tier": 0
+    },
+    {
+     "name": "蛋黄派",
+     "tier": 0
+    },
+    {
+     "name": "辣条",
+     "tier": 1
+    },
+    {
+     "name": "牛肉干",
+     "tier": 1
+    },
+    {
+     "name": "锅巴",
+     "tier": 1
+    },
+    {
+     "name": "巧克力",
+     "tier": 2
+    },
+    {
+     "name": "海苔",
+     "tier": 2
+    },
+    {
+     "name": "豆干",
+     "tier": 2
+    },
+    {
+     "name": "果冻",
+     "tier": 3
+    },
+    {
+     "name": "QQ糖",
+     "tier": 3
+    },
+    {
+     "name": "鸭脖",
+     "tier": 3
+    },
+    {
+     "name": "饼干",
+     "tier": 4
+    },
+    {
+     "name": "棒棒糖",
+     "tier": 4
+    },
+    {
+     "name": "雪饼",
+     "tier": 4
+    }
+   ]
+  }
+ },
+ {
+  "name": "custom-colors-pool-emoji-logo",
+  "code": "zq1ZKVrKKVsrNzMnWLUlNVNJRejZ_wpNdu5R0lAwMDI2UYnWUSpSslF60r3q6btaTnZ0Kj-asUNJRKlKyio5Wejan4XnHRiUdJUMj48SkZKVYnWilF_tnvFjYo6SjlJaWZGSWBBZ7sqMXJmZgYGCgFBuro5QJNsE3My_TOcBXSUcJhgx0lHLy0_OL9fMLUvOScpP0ylOTCsCmOOcklqakQtQl5pVkFOUXZCaDuUZgi-fMeTl71dO2DU_n9ynpKH2Y37sMZqauIUjBs00Ln03Z93xWC1h2yUJU2adLt73o2YbkEMPY2FoA",
+  "template": {
+   "title": "自定义 ✨",
+   "tiers": [
+    {
+     "label": "最爱",
+     "color": "#123abc"
+    },
+    {
+     "label": "还行",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "不行",
+     "color": "#ff0000"
+    }
+   ],
+   "items": [
+    {
+     "name": "MiniCPM",
+     "logo": "logos/openbmb.webp",
+     "tier": 0
+    },
+    {
+     "name": "Claude",
+     "icon": "anthropic",
+     "tier": 2
+    },
+    {
+     "name": "蜜雪冰城",
+     "emoji": "🍦"
+    },
+    {
+     "name": "没放的",
+     "emoji": "🤡"
+    },
+    {
+     "name": "奶茶",
+     "tier": 1
+    }
+   ]
+  },
+  "credit": {
+   "template": "milk-tea",
+   "author": "某人",
+   "bilibili": "0012"
+  }
+ },
+ {
+  "name": "unplaced-ai",
+  "code": "zfZLPbtNAEMZfZTVX1qb-E0fNLaRJG5WUgCN6iHJY22NnZXvXrO2mKeLKBZUDNy5IlZCKOPAGiJchEY-BYpvKlRKO336_nfl2Zt-CD705MK6lMsAkBwqb27vt5x9_fn3f3L8HCpZhmvaxY1mwoFBAD8wj0yH9Mdl8vd9-u9t8-bD9-On3z1ugoKA3n4P7BCiEYTfshrCgc3Ar6ZmOV8l-JYNjh1XyGVDwOmh2azkACk4YOP6u3RxOgEI39KwwhMWCAq8aDBJWBkhGzEuQdHQTKAAFJoqlkhn3K6kZu-un05nm6CZxZVJDMkPBeIuYlDmSSykCVGRUJg2WYsHaZZSMia13a_P6UYGxiBMuImISN2X_7jc-hURGMn9aLLmIuYi0lPlLLjDXV-hl0E7YzwvFDmRs3utKIbAgHb1z-MHnPOXk3NINMlWyxmKetovNUPgoCnK2tmt_WYp1yUQLcS-Hmqkbte3LSPCCyzZwiikXnNjkAptziKSMEtzHnK0DJSM8xL1cobDJhF3X_ptVQ9buCWLmIsbkta0bZJSwfEmMI6PZRICY5YjxvrYDprzD4aa7qRtkhurg1N0CM9KMOi8wC8tHI3g-0Tq6Vds3-9b1Iivz_y_rIWtfRQej9lN2IwUZqqjZp5BX7b85fHUxHu76NNOZKrziuKrZFYpr_hB78e4v",
+  "template": {
+   "title": "2026 AI 大模型排位",
+   "tiers": [
+    {
+     "label": "S+",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "S",
+     "color": "#ffb26b"
+    },
+    {
+     "label": "A",
+     "color": "#ffd96a"
+    },
+    {
+     "label": "B",
+     "color": "#b5e27a"
+    },
+    {
+     "label": "C",
+     "color": "#6fd6c3"
+    },
+    {
+     "label": "D",
+     "color": "#7fb3ff"
+    }
+   ],
+   "items": [
+    {
+     "name": "Claude Fable 5.2",
+     "icon": "anthropic"
+    },
+    {
+     "name": "GPT-6.2 Sol",
+     "icon": "openai"
+    },
+    {
+     "name": "Muse Wonder Full",
+     "icon": "meta"
+    },
+    {
+     "name": "Grok 4.7",
+     "icon": "xai"
+    },
+    {
+     "name": "Inkling 2 Small",
+     "logo": "logos/thinking-machines.webp"
+    },
+    {
+     "name": "GPT-6.2 Astra",
+     "icon": "openai"
+    },
+    {
+     "name": "Claude Sonnet 5.5",
+     "icon": "anthropic"
+    },
+    {
+     "name": "Kimi K3.1 Pro",
+     "icon": "kimi"
+    },
+    {
+     "name": "Tencent Hy4",
+     "icon": "hunyuan"
+    },
+    {
+     "name": "SWE-2.1",
+     "icon": "cognition"
+    },
+    {
+     "name": "Gemini 4 Neon",
+     "icon": "google"
+    },
+    {
+     "name": "Gemini 4 Hydrogen",
+     "icon": "google"
+    },
+    {
+     "name": "Qwen4 Max",
+     "icon": "qwen"
+    },
+    {
+     "name": "DeepSeek V4.1 Flash 1017",
+     "icon": "deepseek"
+    },
+    {
+     "name": "Gemini 4 Carbon",
+     "icon": "google"
+    },
+    {
+     "name": "GPT-6.1 Terra",
+     "icon": "openai"
+    },
+    {
+     "name": "Step 5",
+     "icon": "stepfun"
+    },
+    {
+     "name": "GLM-5.3",
+     "icon": "zai"
+    },
+    {
+     "name": "Claude Opus 5.5",
+     "icon": "anthropic"
+    },
+    {
+     "name": "Gemini 4 Argon",
+     "icon": "google"
+    },
+    {
+     "name": "Amazon Ergo",
+     "icon": "nova"
+    },
+    {
+     "name": "ERNIE 5.5 Flash Preview",
+     "icon": "wenxin"
+    }
+   ]
+  },
+  "credit": {
+   "template": "ai-models",
+   "author": "卡普迪姆",
+   "bilibili": "312249633"
+  }
+ },
+ {
+  "name": "plain-j",
+  "code": "jeyJ0Ijoib2xkIiwiciI6W1siUyIsImZmN2Y3ZiJdLFsiQSIsImZmYjI2YiJdXSwiaSI6W1siQSIsIiIsIiIsIiIsMF0sWyJCIiwi8J-UpSIsIiIsIiIsLTFdLFsiQyIsIiIsIm9wZW5haSIsIiIsMSwibG9nb3MveC53ZWJwIl1dfQ",
+  "template": {
+   "title": "old",
+   "tiers": [
+    {
+     "label": "S",
+     "color": "#ff7f7f"
+    },
+    {
+     "label": "A",
+     "color": "#ffb26b"
+    }
+   ],
+   "items": [
+    {
+     "name": "A",
+     "tier": 0
+    },
+    {
+     "name": "B",
+     "emoji": "🔥"
+    },
+    {
+     "name": "C",
+     "icon": "openai",
+     "logo": "logos/x.webp",
+     "tier": 1
+    }
+   ]
+  }
+ }
+]
