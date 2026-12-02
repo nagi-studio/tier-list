@@ -1,7 +1,7 @@
 import {must} from './helpers';
 import {test} from 'bun:test';
 import assert from 'node:assert/strict';
-import {initialState, moveItem, moveRowTo, allItems, boardSchema, applyTierPreset, addRow, deleteRow} from '../src/lib/board';
+import {initialState, moveItem, moveRowTo, allItems, boardSchema, applyTierPreset, addRow, deleteRow, removeItem} from '../src/lib/board';
 import {modelIdSchema, newItemId, newRowId, POOL} from '../src/lib/ids';
 const start = () => initialState(['a', 'b', 'c'].map(id => ({id: modelIdSchema.parse(id), name: id, icon: 'openai'})));
 
@@ -74,4 +74,12 @@ test('row operations construct non-empty boards and preserve the last-tier and r
   assert.equal(board.rows.length, 1);
   assert.equal(deleteRow(board, board.rows[0].id), board);
   assert.ok(boardSchema.safeParse(board).success);
+});
+
+test('removeItem returns the same board when the item is not there', () => {
+  const board = start();
+  assert.equal(removeItem(board, newItemId()), board);
+  const id = must(board.pool[0]).id, next = removeItem(board, id);
+  assert.notEqual(next, board);
+  assert.equal(allItems(next).length, allItems(board).length - 1);
 });

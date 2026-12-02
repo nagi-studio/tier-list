@@ -126,7 +126,7 @@ export function updateItem({board, item, target}: {board: Board; item: Item; tar
   const next = {...board, pool: board.pool.map(swap), rows: mapNonEmpty(board.rows, row => ({...row, items: row.items.map(swap)}))};
   return target && containerOf(next, item.id) !== target ? moveItem({board: next, itemId: item.id, target}) : next;
 }
-export const removeItem = (board: Board, id: ItemId): Board => ({...board, pool: board.pool.filter(item => item.id !== id), rows: mapNonEmpty(board.rows, row => ({...row, items: row.items.filter(item => item.id !== id)}))});
+export const removeItem = (board: Board, id: ItemId): Board => !containerOf(board, id) ? board : ({...board, pool: board.pool.filter(item => item.id !== id), rows: mapNonEmpty(board.rows, row => ({...row, items: row.items.filter(item => item.id !== id)}))});
 export function duplicateItem(board: Board, id: ItemId): Board {
   const item = allItems(board).find(item => item.id === id);
   return item ? addItems({board, items: [{...item, id: newItemId(), catalogId: undefined, name: `${item.name} 副本`}]}) : board;

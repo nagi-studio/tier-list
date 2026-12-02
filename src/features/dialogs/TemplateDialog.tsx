@@ -1,7 +1,6 @@
 import type {ComponentProps} from 'react';
 import type {DialogProps} from './types';
-import type {TemplateId} from '@/lib/ids';
-import type {CommunityEntry} from '@/lib/community';
+import type {CommunityEntry} from '@/lib/builtins';
 import {useState} from 'react';
 import {Loader2, PlayCircle} from 'lucide-react';
 import GithubIcon from '@lobehub/icons/es/Github/components/Mono';
@@ -9,21 +8,11 @@ import FollowButton from '@/components/FollowButton';
 import Avatar from '@/components/Avatar';
 import Modal from '@/components/Modal';
 import Logo from '@/components/Logo';
-import {community, creditFor, loadCommunity} from '@/lib/community';
-import {flagships, onePerProvider} from '@/lib/catalog';
-import {REPO_URL, TOY_AUTHOR} from '@/lib/constants';
-import {aiTemplate} from '@/lib/builtins';
-import {replaceContestants} from '@/lib/board';
-import {templateToBoard} from '@/lib/template';
+import {builtinCards, community, resolveTemplate} from '@/lib/builtins';
+import {REPO_URL} from '@/lib/constants';
 import {toast} from '@/lib/toast';
 import {openVideo} from '@/lib/toySdk';
 import {dispatch, getEditorState} from '@/store/editor';
-
-const BUILTIN = [
-  {key: 'ai', title: 'AI 大模型', description: `当下 AA 榜单前列的 ${flagships.length} 个旗舰模型`, preview: onePerProvider(flagships, 5), count: flagships.length,
-    author: TOY_AUTHOR.name, bilibili: TOY_AUTHOR.bilibili},
-  {key: 'blank', title: '空白', description: '从零开始，排什么都行', preview: [{name: '空'}]},
-];
 
 type CardProps = Pick<CommunityEntry, 'title' | 'description' | 'author' | 'bilibili' | 'video'> & {
   preview: ComponentProps<typeof Logo>['item'][]; count?: number; busy?: boolean; onClick: () => void;
@@ -48,17 +37,14 @@ function TemplateCard({title, description, count, author, bilibili, video, previ
 
 /** Template center: built-in starters plus community templates from templates/ in the repo. */
 export default function TemplateDialog({onClose}: DialogProps) {
-  const [loading, setLoading] = useState<TemplateId | null>(null);
-  function useBuiltin(t: typeof BUILTIN[number]) {
-    const board = getEditorState().board;
-    dispatch({type: 'loadTemplate', board: t.key === 'ai' ? aiTemplate(board) : replaceContestants({board, title: '我的 Tier List', pool: []})});
-    onClose();
-  }
-  async function useCommunity(t: CommunityEntry) {
-    setLoading(t.id);
+  const [loading, setLoading] = useState<string | null>(null);
+  /** Community templates (`toastTitle` given) download first, so they show a spinner and confirm with a toast. */
+  async function choose(id: string, toastTitle?: string) {
+    if (toastTitle) setLoading(id);
     try {
-      dispatch({type: 'loadTemplate', board: templateToBoard(await loadCommunity(t.id), creditFor(t))});
-      toast(`已换成「${t.title}」，可以撤销`);
+      const template = await resolveTemplate(id);
+      dispatch({type: 'loadTemplate', board: template.toBoard(getEditorState().board)});
+      if (toastTitle) toast(`已换成「${toastTitle}」，可以撤销`);
       onClose();
     } catch { toast('模板加载失败，请重试'); }
     finally { setLoading(null); }
@@ -66,9 +52,9 @@ export default function TemplateDialog({onClose}: DialogProps) {
   return <Modal title="模板中心" onClose={onClose} className="template-modal">
     <p className="modal-description">换模板会替换当前的等级和选手，可以撤销。</p>
     <h3 className="section-title">内置</h3>
-    <div className="template-grid">{BUILTIN.map(({key, ...t}) => <TemplateCard key={key} {...t} onClick={() => useBuiltin({key, ...t})}/>)}</div>
+    <div className="template-grid">{builtinCards.map(({id, ...t}) => <TemplateCard key={id} {...t} onClick={() => choose(id)}/>)}</div>
     <h3 className="section-title">社区模板 <span className="count">{community.length}</span></h3>
-    <div className="template-grid">{community.map(t => <TemplateCard key={t.id} {...t} busy={loading === t.id} onClick={() => useCommunity(t)}/>)}</div>
+    <div className="template-grid">{community.map(t => <TemplateCard key={t.id} {...t} busy={loading === t.id} onClick={() => choose(t.id, t.title)}/>)}</div>
     <a className="contribute" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noreferrer">投稿你的模板：<GithubIcon size={15}/>Nagi-Studio/tier-list</a>
   </Modal>;
 }
