@@ -1,22 +1,22 @@
 {
-  "collectedAt": "2026-12-17",
+  "collectedAt": "2026-12-18",
   "sources": [
     {
       "title": "Artificial Analysis — Models (Releases)",
       "url": "https://artificialanalysis.ai/models/releases",
-      "accessedAt": "2026-12-17"
+      "accessedAt": "2026-12-18"
     },
     {
       "title": "Artificial Analysis — LLM Leaderboard",
       "url": "https://artificialanalysis.ai/leaderboards/models",
-      "accessedAt": "2026-12-17"
+      "accessedAt": "2026-12-18"
     }
   ],
   "extras": "src/data/extra-models.json: models AA does not list, added by hand without a score.",
   "flagshipRule": "Each creator's highest Intelligence Index model if ≥ 30, plus any model ≥ 49. Deprecated models excluded.",
   "counts": {
-    "models": 560,
-    "flagships": 26,
-    "scored": 103
+    "models": 563,
+    "flagships": 27,
+    "scored": 105
   }
 }
