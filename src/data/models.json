@@ -47,7 +47,6 @@
 {"id":"north-mini-code","name":"North Mini Code","provider":"Cohere","icon":"cohere","color":"#D18EE2","score":3.3,"date":"2026-06-09","open":true},
 {"id":"inkling-interaction","name":"Inkling Interaction","provider":"Thinking Machines","color":"#676767","date":"2026-12-17","logo":"logos/thinking-machines.webp"},
 {"id":"nex-n3-flash-preview","name":"Nex N3-Flash-Preview","provider":"Shanghai Innovation Institute","color":"#0351bc","date":"2026-12-11","logo":"logos/sii.webp"},
-{"id":"gpt-6-3-astra-default-system-prompt","name":"GPT-6.3 Astra","provider":"OpenAI","icon":"openai","color":"#1f1f1f","date":"2026-12-11"},
 {"id":"reflection-beam-2-0-pre-rl-checkpoint","name":"Beam 2.0 (Pre-RL Checkpoint)","provider":"Reflection","color":"#195428","date":"2026-12-11","logo":"logos/reflection.webp"},
 {"id":"nanbeige4-3-3b","name":"Nanbeige4.3-3B","provider":"Nanbeige","color":"#023c3e","date":"2026-12-10","open":true,"logo":"logos/nanbeige.webp"},
 {"id":"mai-code-2-1","name":"MAI Code 2.1","provider":"Microsoft","icon":"microsoft","color":"#0078D5","date":"2026-12-10"},
