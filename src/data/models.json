@@ -45,6 +45,7 @@
 {"id":"muse-glimmer","name":"Muse Glimmer","provider":"Meta","icon":"meta","color":"#0089f4","score":6.1,"date":"2026-08-10","open":true,"deprecated":true},
 {"id":"command-a-plus","name":"Command A+","provider":"Cohere","icon":"cohere","color":"#D18EE2","score":5.9,"date":"2026-05-20","open":true},
 {"id":"north-mini-code","name":"North Mini Code","provider":"Cohere","icon":"cohere","color":"#D18EE2","score":3.3,"date":"2026-06-09","open":true},
+{"id":"dfs-flash1","name":"dfs-flash1","provider":"depthfirst","color":"#7366FF","date":"2026-12-22","logo":"logos/depthfirst.webp"},
 {"id":"inkling-interaction","name":"Inkling Interaction","provider":"Thinking Machines","color":"#676767","date":"2026-12-17","logo":"logos/thinking-machines.webp"},
 {"id":"nex-n3-flash-preview","name":"Nex N3-Flash-Preview","provider":"Shanghai Innovation Institute","color":"#0351bc","date":"2026-12-11","logo":"logos/sii.webp"},
 {"id":"reflection-beam-2-0-pre-rl-checkpoint","name":"Beam 2.0 (Pre-RL Checkpoint)","provider":"Reflection","color":"#195428","date":"2026-12-11","logo":"logos/reflection.webp"},
