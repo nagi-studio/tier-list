@@ -14,6 +14,7 @@
 {"id":"kimi-k3-2-flash","name":"Kimi K3.2 Flash","provider":"Kimi","icon":"kimi","color":"#047AFE","score":43.7,"date":"2026-12-21","flagship":true},
 {"id":"minimax-m4","name":"MiniMax-M4","provider":"MiniMax","icon":"minimax","color":"#EB3568","score":43.4,"date":"2026-12-03","flagship":true},
 {"id":"kimi-k3-1-pro","name":"Kimi K3.1 Pro","provider":"Kimi","icon":"kimi","color":"#047AFE","score":43.2,"date":"2026-10-23","open":true},
+{"id":"ling-3-3-flash","name":"Ling 3.3 Flash","provider":"InclusionAI","icon":"ling","color":"#4fb5ff","score":41.1,"date":"2026-12-25","open":true,"flagship":true},
 {"id":"muse-wonder","name":"Muse Wonder","provider":"Meta","icon":"meta","color":"#0089f4","score":40.3,"date":"2026-10-12"},
 {"id":"deepseek-v4-1-flash","name":"DeepSeek V4.1 Flash 1214","provider":"DeepSeek","icon":"deepseek","color":"#2243e6","score":39.6,"date":"2026-12-14","open":true,"flagship":true},
 {"id":"qwen4-max","name":"Qwen4 Max","provider":"Alibaba","icon":"qwen","color":"#ff7018","score":39.4,"date":"2026-11-16","flagship":true},
