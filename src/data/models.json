@@ -27,6 +27,7 @@
 {"id":"grok-4-7","name":"Grok 4.7","provider":"SpaceXAI","icon":"xai","color":"#736cd3","score":34.4,"date":"2026-09-21","flagship":true},
 {"id":"claude-haiku-5-5","name":"Claude Haiku 5.5","provider":"Anthropic","icon":"anthropic","color":"#cc785c","score":34.2,"date":"2026-10-07"},
 {"id":"mistral-5-0-nano","name":"Mistral 5 Nano","provider":"Mistral","icon":"mistral","color":"#f32e02","score":33.5,"date":"2026-12-17","open":true},
+{"id":"xing4-1-flash","name":"Xing4.1-flash","provider":"China Telecom AI","color":"#00479D","score":32.6,"date":"2026-12-30","open":true,"logo":"logos/china-telecom-ai.webp","flagship":true},
 {"id":"tencent-hy4","name":"Tencent Hy4","provider":"Tencent","icon":"hunyuan","color":"#5CB9FF","score":32.2,"date":"2026-11-03","open":true,"flagship":true},
 {"id":"deepseek-v4-1-flash-1017","name":"DeepSeek V4.1 Flash 1017","provider":"DeepSeek","icon":"deepseek","color":"#2243e6","score":31.4,"date":"2026-10-17","open":true,"deprecated":true},
 {"id":"muse-glimmer-1-5","name":"Muse Glimmer 1.5","provider":"Meta","icon":"meta","color":"#0089f4","score":31,"date":"2026-12-18","open":true},
